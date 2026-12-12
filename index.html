@@ -48,21 +48,28 @@
   #src { color:#6f7a89; font-size:9.5px; line-height:1.35; margin-top:6px; }
   #src a { color:#8aa4c8; }
   .maplibregl-ctrl-attrib { display:none; }
+  .dl.sel { font-size:13px; color:#ffe9a8; z-index:3; }
+  .dl { color:#fff; font-size:10.5px; font-weight:700; white-space:nowrap; pointer-events:none; text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000; }
   #err { position:absolute; top:100px; left:14px; right:14px; color:#ff8a8a; font-size:12px; z-index:9; }
 
   /* 바닥 시트(상세) */
-  #sheet { position:absolute; left:0; right:0; bottom:0; height:62vh; background:#12161cf7; border-top:1px solid #3a4352; border-radius:14px 14px 0 0;
-           z-index:5; display:none; flex-direction:column; padding-bottom:env(safe-area-inset-bottom); }
+  #sheet { position:absolute; left:0; right:0; bottom:0; background:#12161cf7; border-top:1px solid #3a4352; border-radius:14px 14px 0 0;
+           z-index:5; display:none; flex-direction:column; padding-bottom:env(safe-area-inset-bottom); max-height:90vh; }
   #sheet.open { display:flex; }
-  #shHead { padding:10px 14px 4px; border-bottom:1px solid var(--ln); }
+  #sheet.mid { height:54vh; } #sheet.full { height:calc(100% - 84px - env(safe-area-inset-top)); max-height:none; } #sheet.peek { height:auto; }
+  #sheet.peek #shBody { display:none; }
+  #shGrip { flex:none; height:20px; display:flex; align-items:center; justify-content:center; touch-action:none; cursor:grab; }
+  #shGrip i { width:44px; height:5px; border-radius:3px; background:#4a5566; } #shGrip span { font-size:10.5px; color:#8e98a6; margin-left:10px; }
+  #shCtl { flex:none; padding:0 14px 4px; border-bottom:1px solid var(--ln); }
+  #shCtl button { padding:5px 10px; font-size:12.5px; } #shCtl #play { min-width:58px; } #shCtl input[type=range] { height:22px; } #shCtl select { padding:5px; } #shCtl .row { margin:3px 0; } #shCtl .chips { margin:3px 0; } #shCtl #legend { margin:5px 0 2px; }
+  #shHead { flex:none; padding:0 14px 2px; }
   #shNav { display:flex; align-items:center; gap:8px; }
   #shNav .crumb { flex:1; font-size:12px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #shNav button { padding:5px 10px; font-size:12.5px; }
   #shTitle { font-size:17px; font-weight:800; margin-top:4px; }
   #shTitle .pc { font-size:16px; margin-left:8px; }
-  #shMonth { display:flex; align-items:center; gap:8px; padding:2px 0 4px; }
-  #shMonth span { font-size:12px; color:var(--mut); min-width:96px; }
-  #shBody { flex:1; overflow-y:auto; padding:8px 14px 18px; -webkit-overflow-scrolling:touch; }
+  #shBody { flex:1; min-height:0; overflow-y:auto; padding:8px 14px 18px; -webkit-overflow-scrolling:touch; }
+  #shSub { margin-bottom:6px; }
   .up { color:var(--up); } .dn { color:var(--dn); } .flat { color:#c9cdd3; }
   .low { color:#d9b36a; }
   .list .it { display:flex; align-items:center; gap:8px; padding:9px 2px; border-bottom:1px solid #1f252e; }
@@ -99,7 +106,9 @@
   @media (orientation:landscape) and (max-height:520px) {
     #panel { left:auto; width:min(46vw,420px); top:0; bottom:0; overflow-y:auto; border-top:0; border-left:1px solid var(--ln); padding-top:calc(env(safe-area-inset-top) + 6px); }
     #top { right:auto; width:calc(100% - min(46vw,420px)); }
-    #sheet { left:auto; width:min(54vw,520px); top:0; height:auto; border-radius:0; border-top:0; border-left:1px solid #3a4352; }
+    #sheet, #sheet.mid, #sheet.full, #sheet.peek { left:auto; width:min(54vw,520px); top:0; height:auto; max-height:none; border-radius:0; border-top:0; border-left:1px solid #3a4352; }
+    #sheet.peek #shBody { display:block; }
+    #shGrip { display:none; }
     #top h1, #top .sub, #asof { display:none; }
     #date { font-size:18px; margin-top:2px; }
     #sbox { margin-bottom:2px; }
@@ -121,38 +130,39 @@
 
 <div id="panel">
   <div id="info"><span class="dt">구(시·군)를 누르면 동·단지·최근 거래까지 내려갑니다.</span></div>
-  <div class="row">
-    <button id="play">재생</button>
-    <input id="slider" type="range" min="0" max="0" step="1" value="0" aria-label="월">
-  </div>
-  <div class="row">
-    <button id="bLv" class="on">가격 수준</button>
-    <button id="bCh">변동률</button>
-    <button id="bSm" title="월 중앙값은 건수가 적으면 들쭉날쭉합니다">월별</button>
+  <div id="ctl">
+    <div class="row">
+      <button id="play">재생</button>
+      <input id="slider" type="range" min="0" max="0" step="1" value="0" aria-label="월">
+    </div>
+    <div class="row">
+      <button id="bLv" class="on">가격 수준</button>
+      <button id="bCh">변동률</button>
+      <button id="bSm" title="월 중앙값은 건수가 적으면 들쭉날쭉합니다">월별</button>
+    </div>
+    <div class="chips" id="bandChips"><b>평형</b><button data-b="-1" class="on">전체</button><button data-b="0">40㎡ 미만</button><button data-b="1">40~60㎡</button><button data-b="2">60~85㎡</button><button data-b="3">85~135㎡</button><button data-b="4">135㎡ 초과</button></div>
+    <div class="row" id="baseRow" style="display:none">
+      <label for="base">기준 월</label>
+      <select id="base"></select>
+    </div>
+    <div id="legend"></div>
+    <div id="legtx"><span></span><span></span><span></span></div>
   </div>
   <div class="chips" id="regChips"><b>지역</b><button data-r="" class="on">서울+경기</button><button data-r="11">서울</button><button data-r="41">경기</button></div>
-  <div class="chips" id="bandChips"><b>평형</b><button data-b="-1" class="on">전체</button><button data-b="0">40㎡ 미만</button><button data-b="1">40~60㎡</button><button data-b="2">60~85㎡</button><button data-b="3">85~135㎡</button><button data-b="4">135㎡ 초과</button></div>
-  <div class="row" id="baseRow" style="display:none">
-    <label for="base">기준 월</label>
-    <select id="base"></select>
-  </div>
-  <div id="legend"></div>
-  <div id="legtx"><span></span><span></span><span></span></div>
   <div id="srcline">자료: 국토교통부 아파트 매매 실거래가(공공데이터포털) · <a href="#" id="aboutBtn">안내·출처 보기</a></div>
-  <div id="about" style="display:none"><div id="lownote">회색빛 + 점선 테두리 = 수준은 그 달 거래 5건 미만, 변동률은 비교 짝 5개 미만(수치 불안정). 회색 = 거래 없음.</div>
+  <div id="about" style="display:none"><div id="lownote">회색빛 = 수준은 그 달 거래 5건 미만, 변동률은 비교 짝 5개 미만(수치 불안정). 회색 = 거래 없음.</div>
   <div id="src">최근 1~2개월은 신고 시차로 거래가 덜 들어와 있어 나중에 달라질 수 있습니다. 취소된 거래는 가격 계산에서 뺐습니다.
-  자료: 국토교통부 아파트 매매 실거래가(공공데이터포털), 경계: <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>(CC BY 4.0, 원자료 통계청 SGIS, 공공누리 제1유형). 지도 엔진: MapLibre GL JS(BSD-3-Clause). 이 앱의 수치는 위 자료로 계산한 참고용이며 투자·거래 판단의 근거가 아닙니다. 집계 중앙값이라 개별 단지 시세와 다를 수 있습니다.</div></div>
+  자료: 국토교통부 아파트 매매 실거래가(공공데이터포털), 경계: 구·시·군 = <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>(CC BY 4.0, 원자료 통계청 SGIS, 공공누리 제1유형), 동(법정동) = 지오서비스 법정 읍면동 경계 2023-07판(원자료 도로명주소 DB 행정구역도). 지도 엔진: MapLibre GL JS(BSD-3-Clause). 이 앱의 수치는 위 자료로 계산한 참고용이며 투자·거래 판단의 근거가 아닙니다. 집계 중앙값이라 개별 단지 시세와 다를 수 있습니다.</div></div>
 </div>
 
-<div id="sheet">
+<div id="sheet" class="peek">
+  <div id="shGrip" aria-label="끌어서 크기 바꾸기"><i></i><span>▲ 목록 보기</span></div>
   <div id="shHead">
     <div id="shNav"><button id="shBack">‹ 뒤로</button><div class="crumb" id="crumb"></div><button id="shClose">닫기 ✕</button></div>
     <div id="shTitle"></div>
-    <div id="shSub" class="dt"></div>
-    <div class="chips" id="perChips"><b>기간</b><button data-p="0" class="on">전체</button><button data-p="120">10년</button><button data-p="60">5년</button><button data-p="36">3년</button><button data-p="12">1년</button></div>
-    <div id="shMonth"><span id="shMonthTx"></span><input id="slider2" type="range" min="0" max="0" step="1" value="0" aria-label="월"></div>
   </div>
-  <div id="shBody"></div>
+  <div id="shCtl"></div>
+  <div id="shBody"><div id="shSub" class="dt"></div><div id="shMain"></div></div>
 </div>
 
 <script src="lib/maplibre-gl.js"></script>
@@ -179,6 +189,9 @@ let detail = null, view = { lv: 'gu', di: null, ci: null, bk: null }, sortKey = 
 const cache = {};
 let map;
 const CHG = {};
+// 동 3D: 구를 열면 그 구만 떼어 동(법정동) 경계로 다시 그린다
+let DONG = null, dongMode = false, DS = null, guFilter = null, guFilterName = '', prevCam = null, sheetState = 'peek';
+const dcache = {};
 
 const nsum = (arr, i, w) => { let s = 0; for (let j = Math.max(0, i - w + 1); j <= i; j++) s += arr[j] || 0; return s; };
 const fmt1 = x => x.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -227,23 +240,25 @@ function render() {
   $('date').childNodes[0].nodeValue = MONTHS[t];
   $('datesub').textContent = partial(t) ? '신고 시차로 덜 들어옴' : (mode === 'ch' ? (t === baseIdx ? '기준 월' : `기준 ${MONTHS[baseIdx]} 대비`) : '');
   if (mode === 'ch' && partial(t)) $('datesub').textContent = `기준 ${MONTHS[baseIdx]} 대비 · 신고 시차로 덜 들어옴`;
-  for (const f of GEO.features) {
+  if (dongMode) renderDong();
+  else for (const f of GEO.features) {
     const id = f.properties.id, r = calc(id, t);
     let st;
     if (!r) st = { h: H0, c: NODATA, low: 0 };
     else st = { h: heightOf(r), c: r.low ? mix(colorOf(r), NODATA, 0.6) : colorOf(r), low: r.low ? 1 : 0 };
     map.setFeatureState({ source: 'sgg', id }, st);
   }
-  $('slider').value = t; $('slider2').value = t;
+  $('slider').value = t;
   showInfo();
   if ($('sheet').classList.contains('open')) drawSheet();
 }
 function legend() {
   const cols = mode === 'lv' ? COL_LV : COL_CH;
   $('legend').innerHTML = cols.map(c => `<i style="background:${c}"></i>`).join('');
-  const sp = $('legtx').children;
-  if (mode === 'lv') { const th = META.level_th; sp[0].textContent = `${th[0].toLocaleString()} 이하`; sp[1].textContent = '만원/㎡ (㎡당 중앙값)'; sp[2].textContent = `${th[th.length - 1].toLocaleString()} 이상`; }
-  else { sp[0].textContent = `${TH_CH[0]}% 이하`; sp[1].textContent = '0'; sp[2].textContent = `+${TH_CH[TH_CH.length - 1]}% 이상`; }
+  const sp = $('legtx').children, dsOn = dongMode && DS, sc = dsOn ? ' · 이 구 안 동끼리 눈금' : '';
+  const nf = x => Math.abs(x) >= 10 ? Math.round(x) : x.toFixed(1);
+  if (mode === 'lv') { const th = dsOn ? DS.th : META.level_th; sp[0].textContent = `${th[0].toLocaleString()} 이하`; sp[1].textContent = '만원/㎡ (㎡당 중앙값)' + sc; sp[2].textContent = `${th[th.length - 1].toLocaleString()} 이상`; }
+  else { const th = dsOn ? DS.th : TH_CH; sp[0].textContent = `${nf(th[0])}% 이하`; sp[1].textContent = '0' + sc; sp[2].textContent = `+${nf(th[th.length - 1])}% 이상`; }
 }
 function infoHtml(id, i) {
   const f = GEO.features.find(x => x.properties.id === id), r = calc(id, i);
@@ -267,33 +282,176 @@ const isLand = () => matchMedia('(orientation:landscape) and (max-height:520px)'
 function pads() {
   const open = $('sheet').classList.contains('open');
   if (isLand()) return { top: 60, bottom: 10, left: 0, right: open ? $('sheet').offsetWidth : $('panel').offsetWidth };
-  return open ? { top: 100, bottom: Math.round(innerHeight * 0.62), left: 0, right: 0 } : { top: 150, bottom: $('panel').offsetHeight + 6, left: 0, right: 0 };
+  if (open) return { top: 120, bottom: (sheetState === 'full' ? Math.round(innerHeight * 0.46) : $('sheet').offsetHeight) + 8, left: 0, right: 0 };
+  return { top: 150, bottom: $('panel').offsetHeight + 6, left: 0, right: 0 };
 }
 function fitPad() { if (map) map.easeTo({ padding: pads(), duration: 0 }); }
 window.addEventListener('resize', () => setTimeout(fitPad, 200));
-function setupSliders() { for (const s of [$('slider'), $('slider2')]) { s.min = mode === 'ch' ? baseIdx : 0; s.max = N - 1; s.value = t; } }
+function setupSliders() { const s = $('slider'); s.min = mode === 'ch' ? baseIdx : 0; s.max = N - 1; s.value = t; }
 
 // ---- 시트
 async function loadDetail(id) {
   if (!cache[id]) cache[id] = fetch(`data/sgg/${id}.json`).then(r => { if (!r.ok) throw new Error(id + ' ' + r.status); return r.json(); });
   return cache[id];
 }
-async function openGu(id, ease) {
-  sel = id; view = { lv: 'gu', di: null, ci: null }; cxFilter = '';
-  map.setFilter('selline', ['==', ['get', 'id'], id]);
-  showInfo();
-  $('sheet').classList.add('open'); document.body.classList.add('sheet'); $('panel').style.display = 'none';
-  $('shBody').innerHTML = '<div class="dt" style="padding:20px">불러오는 중…</div>';
-  try { detail = await loadDetail(id); } catch (e) { $('err').textContent = '자료 오류: ' + e.message; return; }
-  if (ease !== false) {
-    const f = GEO.features.find(x => x.properties.id === id);
-    map.easeTo({ center: bboxCenter(f), padding: pads(), zoom: Math.max(map.getZoom(), 8.6), duration: 500 });
+async function loadDong(id) {
+  if (!dcache[id]) dcache[id] = fetch(`data/dong/${id}.json`).then(r => { if (!r.ok) throw new Error(id + ' ' + r.status); return r.json(); }).then(decodeDong);
+  return dcache[id];
+}
+function decodeDong(raw) {
+  const polys = {}, list = [], feats = [], diPoly = {};
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const walk = a => { if (typeof a[0] === 'number') { x0 = Math.min(x0, a[0]); x1 = Math.max(x1, a[0]); y0 = Math.min(y0, a[1]); y1 = Math.max(y1, a[1]); } else a.forEach(walk); };
+  for (const [id, v] of Object.entries(raw.polys)) {
+    const P = { id, name: v.n, d: v.d, s: v.s, G: v.w.length };
+    if (v.s) {
+      walk(v.geo);
+      P.W = new Float32Array(P.G * N).fill(NaN);   // 짝(단지x면적 묶음)별 3개월 합산 중앙값(㎡당), 없는 달 = NaN
+      v.w.forEach((runs, g) => { for (let k = 0; k < runs.length;) { const st = runs[k], ln = runs[k + 1]; for (let j = 0; j < ln; j++) P.W[g * N + st + j] = runs[k + 2 + j] / 100; k += 2 + ln; } });
+      v.d.forEach(di => { diPoly[di] = id; });
+    }
+    polys[id] = P; list.push(P);
+    feats.push({ type: 'Feature', properties: { id, name: v.n, has: v.s ? 1 : 0 }, geometry: { type: 'MultiPolygon', coordinates: v.geo } });
   }
-  drawSheet();
+  if (x0 > x1) { x0 = 126.5; x1 = 127.5; y0 = 37; y1 = 38; }
+  const dimM = Math.max((x1 - x0) * 88300, (y1 - y0) * 111000);
+  return { code: raw.code, polys, list, diPoly, fc: { type: 'FeatureCollection', features: feats }, bbox: [[x0, y0], [x1, y1]], dimM };
+}
+function dPaired(P, b, i) {
+  const W = P.W, r = [];
+  for (let g = 0; g < P.G; g++) { const a = W[g * N + i], c = W[g * N + b]; if (a === a && c === c) r.push(a / c); }
+  if (!r.length) return null;
+  r.sort((x, y) => x - y); const m = r.length >> 1, med = r.length % 2 ? r[m] : (r[m - 1] + r[m]) / 2;
+  return { p: Math.round((med - 1) * 1000) / 10, n: r.length };
+}
+function dCalc(P, i) {
+  if (!P.s) return null;
+  if (mode === 'lv') {
+    const sr = P.s[band + 1], mv = (smooth ? sr[2] : sr[0])[i]; if (!mv) return null;
+    const n = nsum(sr[1], i, smooth ? 3 : 1); return { v: mv / 10, n, low: n < LOW };
+  }
+  const pr = dPaired(P, baseIdx, i); if (!pr) return null;
+  const mv = P.s[0][0][i];
+  return { v: mv ? mv / 10 : null, n: mv ? P.s[0][1][i] : 0, p: pr.p, pairs: pr.n, low: pr.n < LOW };
+}
+// 이 구 안의 동 값 범위에 맞춘 눈금(색 구간·높이): 달이 바뀌어도 눈금은 그대로
+function dsFor() {
+  const key = [DONG.code, mode, mode === 'lv' ? band : baseIdx, mode === 'lv' ? smooth : ''].join('|');
+  if (DS && DS.key === key) return DS;
+  const vals = [], i0 = mode === 'ch' ? baseIdx : 0;
+  for (const P of DONG.list) for (let i = i0; i < N - 2; i++) { const r = dCalc(P, i); if (r && !r.low) vals.push(mode === 'lv' ? r.v : r.p); }
+  vals.sort((a, b) => a - b);
+  const q = f => vals.length ? vals[Math.min(vals.length - 1, Math.floor(f * (vals.length - 1)))] : 0;
+  const Hmax = Math.max(500, DONG.dimM * 0.3);
+  if (mode === 'lv') {
+    const th = [.1, .2, .3, .4, .5, .6, .7, .8, .9].map(f => Math.round(q(f)));
+    DS = { key, th, lo: q(.05), hi: Math.max(q(.95), q(.05) + 1), Hmax };
+  } else {
+    const S = Math.max(5, Math.max(Math.abs(q(.05)), Math.abs(q(.95)))), f = Math.min(3, S / 30);
+    DS = { key, th: TH_CH.map(x => Math.round(x * f * 10) / 10), S, Hmax };
+  }
+  return DS;
+}
+function renderDong() {
+  const prev = DS && DS.key; dsFor(); if (DS.key !== prev) legend();
+  const cols = mode === 'lv' ? COL_LV : COL_CH;
+  for (const P of DONG.list) {
+    let st;
+    const r = dCalc(P, t);
+    if (!P.s) continue;
+    if (!r) st = { h: 25, c: NODATA, low: 0 };
+    else {
+      const x = mode === 'lv' ? r.v : r.p;
+      const u = mode === 'lv' ? Math.max(0, Math.min(1, (x - DS.lo) / (DS.hi - DS.lo))) : (Math.max(-1, Math.min(1, x / DS.S)) + 1) / 2;
+      const c = cols[bandOf(DS.th, x)];
+      let cc = r.low ? mix(c, NODATA, 0.6) : c;
+      if (selPid) cc = P.id === selPid ? mix(cc, '#ffffff', 0.3) : mix(cc, '#000000', 0.38);
+      st = { h: DS.Hmax * (0.05 + 0.95 * u), c: cc, low: r.low ? 1 : 0 };
+    }
+    map.setFeatureState({ source: 'dong', id: P.id }, st);
+  }
+  if (!LBL.length) makeLabels(); else updateLabels();
+}
+let LBL = [];
+function clearLabels() { LBL.forEach(l => l.m.remove()); LBL = []; }
+function makeLabels() {   // 동 이름표: 기둥 꼭대기 근처에 HTML로 얹는다(글꼴 서버 없이 오프라인에서도 보임)
+  clearLabels();
+  for (const P of DONG.list) {
+    if (!P.s) continue;
+    const f = DONG.fc.features.find(x => x.properties.id === P.id); if (!f) continue;
+    let best = null, ba = -1;   // 가장 큰 조각의 상자 가운데
+    for (const poly of f.geometry.coordinates) {
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const c of poly[0]) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); }
+      const a = (x1 - x0) * (y1 - y0); if (a > ba) { ba = a; best = { c: [(x0 + x1) / 2, (y0 + y1) / 2], w: (x1 - x0) * 88300, h: (y1 - y0) * 111000 }; }
+    }
+    const el = document.createElement('div'); el.className = 'dl'; el.textContent = P.name.replace(/(동|가)$/, m => m === '동' ? '' : m) || P.name;
+    const m = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(best.c).addTo(map);
+    LBL.push({ m, el, P, w: Math.max(best.w, best.h) });
+  }
+  updateLabels();
+}
+function updateLabels() {
+  if (!LBL.length || !DS) return;
+  const mpp = 78271.5 * Math.cos(map.getCenter().lat * Math.PI / 180) / Math.pow(2, map.getZoom()), sp = Math.sin(map.getPitch() * Math.PI / 180);
+  for (const l of LBL) {
+    const r = dCalc(l.P, t), x = r ? (mode === 'lv' ? r.v : r.p) : null;
+    let h = 25;
+    if (r) { const u = mode === 'lv' ? Math.max(0, Math.min(1, (x - DS.lo) / (DS.hi - DS.lo))) : (Math.max(-1, Math.min(1, x / DS.S)) + 1) / 2; h = DS.Hmax * (0.05 + 0.95 * u); }
+    l.m.setOffset([0, -Math.round(h / mpp * sp) - 2]);
+    const isSel = l.P.id === selPid; l.el.classList.toggle('sel', isSel);
+    l.el.style.display = ((isSel || l.w / mpp > 30) && r) ? '' : 'none';
+  }
+}
+function setDongView(on) {   // 구를 열면 다른 구는 지우고(희미한 윤곽만) 그 구만 동 단위로
+  dongMode = on; clearLabels();
+  const v = on ? 'none' : 'visible';
+  map.setLayoutProperty('ext', 'visibility', v); map.setLayoutProperty('lowline', 'visibility', v);
+  map.setPaintProperty('ground', 'line-opacity', on ? 0.25 : 1);
+  map.getSource('dong').setData(on ? DONG.fc : { type: 'FeatureCollection', features: [] });
+  selPid = ''; if (map.getLayer('dtop')) map.setFilter('dtop', ['==', ['get', 'id'], '']);
+  DS = null;
+}
+let selPid = '';
+function setDsel(pid) {   // 고른 동은 밝게·윗면 뚜껑, 나머지는 살짝 어둡게
+  pid = pid || ''; if (pid === selPid) return; selPid = pid;
+  if (map.getLayer('dtop')) map.setFilter('dtop', ['==', ['get', 'id'], pid]);
+  if (dongMode && DS) { renderDong(); }
+}
+function mountCtl(inSheet) { if (inSheet) $('shCtl').appendChild($('ctl')); else $('panel').insertBefore($('ctl'), $('regChips')); }
+function setSheetState(st, refit) {
+  sheetState = st; const sh = $('sheet'); sh.classList.remove('peek', 'mid', 'full'); sh.classList.add(st);
+  $('shGrip').innerHTML = '<i></i>' + (st === 'peek' ? '<span>▲ 목록 보기</span>' : st === 'mid' ? '<span>▲ 크게 · ▼ 지도 크게</span>' : '<span>▼ 지도 크게</span>');
+  if (refit !== false) setTimeout(fitPad, 60);
+}
+async function openGu(id, ease) {
+  const wasOpen = $('sheet').classList.contains('open');
+  if (!wasOpen) prevCam = { center: map.getCenter().toArray(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+  sel = id; view = { lv: 'gu', di: null, ci: null }; cxFilter = ''; guFilter = null;
+  map.setFilter('gfill', ['!=', ['get', 'id'], id]);
+  showInfo();
+  if (!wasOpen) { $('sheet').classList.add('open'); setSheetState('peek', false); }
+  document.body.classList.add('sheet'); $('panel').style.display = 'none'; mountCtl(true);
+  $('shMain').innerHTML = '<div class="dt" style="padding:20px">불러오는 중…</div>';
+  let dg;
+  try { [detail, dg] = await Promise.all([loadDetail(id), loadDong(id).catch(e => { $('err').textContent = '동 지도 자료 오류: ' + e.message; return null; })]); }
+  catch (e) { $('err').textContent = '자료 오류: ' + e.message; return; }
+  if (sel !== id) return;   // 그새 다른 구를 눌렀음
+  DONG = dg; setDongView(!!dg); legend();
+  if (ease !== false) {
+    if (dg) {   // 시트 높이만큼 지도 가장자리를 먼저 맞춘 뒤, 남은 영역에 구가 꽉 차도록 맞춘다
+      map.jumpTo({ padding: pads() });
+      const cam = map.cameraForBounds(dg.bbox, { padding: { top: 28, bottom: 14, left: 22, right: 22 } });
+      map.easeTo({ center: cam.center, zoom: Math.min(cam.zoom, 13), pitch: 55, bearing: 0, duration: 700 });
+    }
+    else { const f = GEO.features.find(x => x.properties.id === id); map.easeTo({ center: bboxCenter(f), padding: pads(), zoom: Math.max(map.getZoom(), 8.6), duration: 500 }); }
+  }
+  render();
 }
 function closeSheet() {
-  $('sheet').classList.remove('open'); document.body.classList.remove('sheet'); $('panel').style.display = '';
-  map.easeTo({ padding: pads(), duration: 400 });
+  $('sheet').classList.remove('open'); document.body.classList.remove('sheet'); $('panel').style.display = ''; mountCtl(false);
+  map.setFilter('gfill', ['==', ['get', 'id'], '']);
+  DONG = null; guFilter = null; setDongView(false); legend(); render();
+  map.easeTo(Object.assign({ padding: pads(), duration: 600 }, prevCam || {}));
 }
 function back() {
   if (view.lv === 'cx') view = { lv: 'dong', di: view.di, ci: null, bk: null };
@@ -301,6 +459,36 @@ function back() {
   else return closeSheet();
   drawSheet();
 }
+function pickPoly(pid) {   // 지도에서 동을 눌렀을 때
+  const P = DONG && DONG.polys[pid]; if (!P || !P.s || !P.d.length) return;
+  if (sheetState === 'peek') setSheetState('mid');
+  if (P.d.length === 1) { view = { lv: 'dong', di: P.d[0], ci: null }; cxFilter = ''; guFilter = null; }
+  else { view = { lv: 'gu', di: null, ci: null }; guFilter = P.d; guFilterName = P.name; }
+  drawSheet(); $('shBody').scrollTop = 0;
+}
+const perHtml = () => '<div class="chips perc"><b>기간</b>' + [[0, '전체'], [120, '10년'], [60, '5년'], [36, '3년'], [12, '1년']].map(([v, l]) => `<button data-p="${v}" class="${perM === v ? 'on' : ''}">${l}</button>`).join('') + '</div>';
+const wirePer = body => body.querySelectorAll('.perc button').forEach(e => e.onclick = () => { perM = +e.dataset.p; drawSheet(); });
+(() => {   // 시트 3단: 손잡이를 끌거나 눌러서, 또는 머리·내용을 위로 쓸어서 크기를 바꾼다
+  const order = ['peek', 'mid', 'full'], sh = $('sheet'), g = $('shGrip'), bd = $('shBody');
+  const step = d => { const k = Math.max(0, Math.min(2, order.indexOf(sheetState) + d)); if (order[k] !== sheetState) setSheetState(order[k]); };
+  let y0 = null, x0 = 0, from = '', top0 = 0, moved = false;
+  const start = (e, y, x) => {
+    const tg = e.target;
+    if (tg.closest('#shCtl, button, input, select')) { y0 = null; return; }   // 슬라이더·버튼·그래프는 그대로 동작
+    y0 = y; x0 = x; moved = false; top0 = bd.scrollTop; from = tg.closest('#shGrip') ? 'g' : tg.closest('#shBody') ? 'b' : 'h';
+  };
+  const end = y => {
+    if (y0 == null) return; const dy = y - y0; y0 = null;
+    if (Math.abs(dy) < 8) { if (from === 'g') step(sheetState === 'peek' ? 1 : sheetState === 'mid' ? -1 : -1); return; }
+    if (dy < -30) { if (sheetState !== 'full') step(1); }                          // 위로 쓸기: 한 단 크게
+    else if (dy > 30) { if (from === 'b' && top0 > 0) return; step(-1); }          // 아래로 쓸기: 내용이 스크롤 중이면 내용이 먼저
+  };
+  if (isLand()) { /* 가로 화면(옆 패널)은 단 없음 */ }
+  sh.addEventListener('touchstart', e => { if (!isLand()) start(e, e.touches[0].clientY, e.touches[0].clientX); }, { passive: true });
+  sh.addEventListener('touchend', e => { if (!isLand()) end(e.changedTouches[0].clientY); }, { passive: true });
+  g.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !isLand()) { start(e, e.clientY, e.clientX); } });
+  g.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') end(e.clientY); });
+})();
 
 const cs = () => perM ? Math.max(0, N - perM) : 0;
 function chart(d, opts) {
@@ -362,21 +550,23 @@ function dongStat(u, i) {
 function drawSheet() {
   if (!detail) return;
   const gu = detail, r = calc(gu.code, t);
-  $('shMonthTx').textContent = monthLabel(t);
+  if (view.lv !== 'gu' && sheetState === 'peek') setSheetState('mid');
   const crumbs = ['지도', gu.name];
   const D = view.di != null ? gu.dongs[view.di] : null, C = D && view.ci != null ? D.cx[view.ci] : null;
   if (D) crumbs.push(D.u); if (C) crumbs.push(C.n);
   $('crumb').textContent = crumbs.join(' › ');
-  const body = $('shBody');
+  const body = $('shMain');
+  setDsel(view.di != null && DONG ? DONG.diPoly[view.di] : '');
   if (view.lv === 'gu') {
     $('shTitle').innerHTML = esc(gu.name) + (r ? `<span class="pc ${mode === 'ch' ? pcls(r.p) : ''}">${mode === 'ch' ? pctS(r.p) : fmt1(r.v) + '만원/㎡'}</span>` : '<span class="pc dt">거래 없음</span>');
     $('shSub').innerHTML = !r ? `${MONTHS[t]} 신고 거래 없음` : mode === 'ch'
       ? `${MONTHS[t]}±1개월 대 기준 ${MONTHS[baseIdx]}±1개월 · 같은 단지·같은 면적끼리 비교, 짝 ${r.pairs}개` + (r.low ? ' · <span class="low">짝 적음</span>' : '')
       : `${MONTHS[t]} ${smooth ? '3개월 합산' : '월'} 중앙값 ${fmt1(r.v)}만원/㎡ · 거래 ${r.n}건` + (r.low ? ' · <span class="low">5건 미만</span>' : '');
-    let rows = gu.dongs.map((u, i) => ({ u, i, s: dongStat(u, t) })).filter(o => o.u.n.some(x => x > 0));
+    let rows = gu.dongs.map((u, i) => ({ u, i, s: dongStat(u, t) })).filter(o => o.u.n.some(x => x > 0) && (!guFilter || guFilter.includes(o.i)));
     const key = { n: o => -o.s.n12, p: o => -(o.s.v ?? -1), c: o => -(o.s.chg ?? -1e9) }[sortKey];
     rows.sort((a, b) => key(a) - key(b));
-    let h = `<div class="dt" style="margin:0 0 4px">${esc(gu.name)} 가격 추이</div>` + chart(SGG[gu.code], {}) +
+    let h = perHtml() + `<div class="dt" style="margin:0 0 4px">${esc(gu.name)} 가격 추이</div>` + chart(SGG[gu.code], {}) +
+      (guFilter ? `<div class="dt" style="margin:6px 0">${esc(guFilterName)} 안의 리 ${rows.length}곳(지도는 읍·면 하나로 합쳐 그림) · <a href="#" id="gfClear" style="color:#8aa4c8">구 전체 동 보기</a></div>` : '') +
       `<div class="tools"><select id="sortSel"><option value="n">정렬: 거래 많은 순</option><option value="p">정렬: 가격 높은 순</option><option value="c">정렬: 1년 상승률 순</option></select></div>
        <div class="dt">동(법정동) ${rows.length}곳 · ${MONTHS[t]}까지 최근 12개월 합산 ㎡당 중앙값 · 1년 변동 = 같은 단지·같은 면적끼리 비교(짝 N개: 양쪽 12개월에 모두 거래가 있는 단지×면적 묶음)</div><div class="list">`;
     for (const o of rows) {
@@ -386,9 +576,10 @@ function drawSheet() {
         <div class="r"><b>${s.v == null ? '-' : fmt1(s.v) + '만원/㎡'}</b><small class="${s.chg == null ? '' : pcls(s.chg)}">${s.chg == null ? '1년 변동: 짝 없음' : pctS(s.chg) + ` (1년·짝 ${s.pairs})` + (s.plow ? ' <span class="low">짝 적음</span>' : '')}</small></div></div>`;
     }
     body.innerHTML = h + '</div>';
-    $('sortSel').value = sortKey;
+    $('sortSel').value = sortKey; wirePer(body);
+    if ($('gfClear')) $('gfClear').onclick = e => { e.preventDefault(); guFilter = null; drawSheet(); };
     $('sortSel').onchange = e => { sortKey = e.target.value; drawSheet(); };
-    body.querySelectorAll('.it').forEach(el => el.onclick = () => { view = { lv: 'dong', di: +el.dataset.di, ci: null }; cxFilter = ''; drawSheet(); body.scrollTop = 0; });
+    body.querySelectorAll('.it').forEach(el => el.onclick = () => { view = { lv: 'dong', di: +el.dataset.di, ci: null }; cxFilter = ''; drawSheet(); $('shBody').scrollTop = 0; });
     body.querySelectorAll('svg[data-chart]').forEach(wireChart);
   } else if (view.lv === 'dong') {
     const s = dongStat(D, t);
@@ -396,7 +587,9 @@ function drawSheet() {
     $('shSub').innerHTML = `${esc(gu.name)} · ${MONTHS[t]}까지 12개월 ${s.n12}건` + (s.chg != null ? ` · 1년 전 대비 <span class="${pcls(s.chg)}">${pctS(s.chg)}</span> (같은 단지·같은 면적끼리, 짝 ${s.pairs}개${s.plow ? ' · <span class="low">짝 적음</span>' : ''})` : ' · 1년 변동: 짝 없음') + (s.low ? ' · <span class="low">건수 적음</span>' : '');
     const f = cxFilter.trim();
     const list = D.cx.map((c, i) => ({ c, i })).filter(o => (!f || o.c.n.includes(f)) && (band < 0 || (o.c.lb && o.c.lb[band])));
-    let h = `<div class="dt" style="margin:0 0 4px">${esc(D.u)} 가격 추이 (전 평형)</div>` + chart(D, { h: 110 }) +
+    const Pp = DONG && DONG.polys[DONG.diPoly[view.di]], pr = Pp && dCalc(Pp, t);
+    if (pr) $('shSub').innerHTML += `<br>지도 값(${MONTHS[t]}${Pp.d.length > 1 ? ', 읍·면 합산' : ''}): ` + (mode === 'ch' ? `기준 ${MONTHS[baseIdx]} 대비 <span class="${pcls(pr.p)}">${pctS(pr.p)}</span> (짝 ${pr.pairs})` : `${fmt1(pr.v)}만원/㎡ (거래 ${pr.n}건)`);
+    let h = perHtml() + `<div class="dt" style="margin:0 0 4px">${esc(D.u)} 가격 추이 (전 평형)</div>` + chart(D, { h: 110 }) +
       `<div class="tools"><input id="cxq" placeholder="단지 이름 찾기" value="${esc(cxFilter)}"></div>
        <div class="dt">단지 ${list.length}곳${band >= 0 ? ' (' + BLAB[band] + ' 거래가 있는 단지)' : ''} · 최근 거래 순 · 단지 숫자는 항상 최신 자료(최근 12개월 = ${MONTHS[Math.max(0, N - 12)]}~${MONTHS[N - 1]})</div><div class="list">`;
     for (const o of list.slice(0, 300)) {
@@ -406,8 +599,9 @@ function drawSheet() {
     }
     if (list.length > 300) h += `<div class="dt" style="padding:8px">… 위 300곳만 표시, 이름으로 찾으세요.</div>`;
     body.innerHTML = h + '</div>';
+    wirePer(body);
     const q = $('cxq'); q.oninput = e => { cxFilter = e.target.value; const pos = e.target.selectionStart; drawSheet(); const q2 = $('cxq'); q2.focus(); q2.setSelectionRange(pos, pos); };
-    body.querySelectorAll('.it').forEach(el => el.onclick = () => { view = { lv: 'cx', di: view.di, ci: +el.dataset.ci, bk: null }; drawSheet(); body.scrollTop = 0; });
+    body.querySelectorAll('.it').forEach(el => el.onclick = () => { view = { lv: 'cx', di: view.di, ci: +el.dataset.ci, bk: null }; drawSheet(); $('shBody').scrollTop = 0; });
     body.querySelectorAll('svg[data-chart]').forEach(wireChart);
   } else {
     $('shTitle').innerHTML = esc(C.n);
@@ -450,35 +644,52 @@ async function boot() {
   const j = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
   [META, SGG, GEO] = await Promise.all([j('data/meta.json'), j('data/sgg.json'), j('data/sgg.geojson')]);
   MONTHS = META.months; N = MONTHS.length; LOW = META.low_n;
-  const want = MONTHS.indexOf('2022-01'); baseIdx = want >= 0 ? want : 0; t = N - 1;
+  const want = MONTHS.indexOf('2022-01'); baseIdx = want >= 0 ? want : 0; t = Math.max(0, N - 3);   // 마지막 완결 달(신고 시차로 최근 2달은 덜 들어옴)
   $('asof').textContent = `자료 기준일: 마지막 거래일 ${META.asof} (수집 ${META.collected}). 최근 1~2개월은 신고 시차로 덜 들어옴`;
   $('base').innerHTML = MONTHS.slice(0, N - 1).map((w, i) => `<option value="${i}">${w}</option>`).join('');
   $('base').value = baseIdx;
   legend(); setupSliders();
   map = new maplibregl.Map({
     container: 'map', style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#0e1116' } }] },
-    center: [127.05, 37.55], zoom: 7.6, pitch: 55, padding: { top: 70, bottom: 250, left: 0, right: 0 }, bearing: 0, maxPitch: 70, minZoom: 6.5, maxZoom: 11,
+    center: [127.05, 37.55], zoom: 7.6, pitch: 55, padding: { top: 70, bottom: 250, left: 0, right: 0 }, bearing: 0, maxPitch: 70, minZoom: 6.5, maxZoom: 13.5,
     attributionControl: false, antialias: false, fadeDuration: 0, preserveDrawingBuffer: true
   });
   map.on('error', e => { $('err').textContent = '지도 오류: ' + (e.error && e.error.message || e.message); });
   map.on('load', () => {
     map.addSource('sgg', { type: 'geojson', data: GEO, promoteId: 'id' });
     map.addLayer({ id: 'ground', type: 'line', source: 'sgg', paint: { 'line-color': '#2b3340', 'line-width': 0.6 } });
+    map.addLayer({ id: 'gfill', type: 'fill', source: 'sgg', filter: ['==', ['get', 'id'], ''], paint: { 'fill-color': '#000000', 'fill-opacity': 0.02 } });
     map.addLayer({ id: 'ext', type: 'fill-extrusion', source: 'sgg', paint: {
       'fill-extrusion-height': ['coalesce', ['feature-state', 'h'], H0], 'fill-extrusion-base': 0,
       'fill-extrusion-color': ['coalesce', ['feature-state', 'c'], NODATA], 'fill-extrusion-opacity': 0.96, 'fill-extrusion-vertical-gradient': true } });
     map.addLayer({ id: 'lowline', type: 'line', source: 'sgg', paint: { 'line-color': '#ffd37a', 'line-width': 1.6, 'line-dasharray': [2, 2],
       'line-opacity': ['case', ['==', ['feature-state', 'low'], 1], 1, 0] } });
-    map.addLayer({ id: 'selline', type: 'line', source: 'sgg', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#ffffff', 'line-width': 2.5 } });
+    map.addSource('dong', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' });
+    map.addLayer({ id: 'dground', type: 'line', source: 'dong', paint: { 'line-color': '#3a4352', 'line-width': 0.8 } });
+    map.addLayer({ id: 'dext', type: 'fill-extrusion', source: 'dong', filter: ['==', ['get', 'has'], 1], paint: {
+      'fill-extrusion-height': ['coalesce', ['feature-state', 'h'], 25], 'fill-extrusion-base': 0,
+      'fill-extrusion-color': ['coalesce', ['feature-state', 'c'], NODATA], 'fill-extrusion-opacity': 0.96, 'fill-extrusion-vertical-gradient': true } });
+    map.addLayer({ id: 'dtop', type: 'fill-extrusion', source: 'dong', filter: ['==', ['get', 'id'], ''], paint: {   // 고른 동 윗면의 밝은 뚜껑
+      'fill-extrusion-base': ['coalesce', ['feature-state', 'h'], 25], 'fill-extrusion-height': ['+', ['coalesce', ['feature-state', 'h'], 25], 60],
+      'fill-extrusion-color': '#fff3c4', 'fill-extrusion-opacity': 1 } });
     map.setLight({ anchor: 'viewport', color: '#ffffff', intensity: 0.4, position: [1.4, 210, 45] });
     render(); fitPad();
     window.__ready = true;
   });
+  map.on('zoom', updateLabels); map.on('pitch', updateLabels);
   map.on('click', e => {
+    if (dongMode) {
+      const ds = map.queryRenderedFeatures(e.point, { layers: ['dext'] });
+      if (ds.length) return pickPoly(ds[0].properties.id);
+      const gs = map.queryRenderedFeatures(e.point, { layers: ['gfill'] });
+      if (gs.length && !map.queryRenderedFeatures(e.point, { layers: ['dground'] }).length) return openGu(gs[0].properties.id);
+      if (view.lv !== 'gu') back();
+      return;
+    }
     const fs = map.queryRenderedFeatures(e.point, { layers: ['ext'] });
     if (fs.length) openGu(fs[0].properties.id);
     else if ($('sheet').classList.contains('open')) closeSheet();
-    else { sel = null; map.setFilter('selline', ['==', ['get', 'id'], '']); $('info').innerHTML = '<span class="dt">구(시·군)를 누르면 동·단지·최근 거래까지 내려갑니다.</span>'; }
+    else { sel = null; $('info').innerHTML = '<span class="dt">구(시·군)를 누르면 동·단지·최근 거래까지 내려갑니다.</span>'; }
   });
 }
 function setMode(m) {
@@ -507,8 +718,7 @@ function setRegion(r) {
 }
 document.querySelectorAll('#bandChips button').forEach(e => e.addEventListener('click', () => { if (mode === 'lv') setBand(+e.dataset.b); }));
 document.querySelectorAll('#regChips button').forEach(e => e.addEventListener('click', () => setRegion(e.dataset.r)));
-document.querySelectorAll('#perChips button').forEach(e => e.addEventListener('click', () => { perM = +e.dataset.p; document.querySelectorAll('#perChips button').forEach(x => x.classList.toggle('on', x === e)); drawSheet(); }));
-for (const id of ['slider', 'slider2']) $(id).addEventListener('input', e => { t = +e.target.value; render(); });
+$('slider').addEventListener('input', e => { t = +e.target.value; render(); });
 $('base').addEventListener('change', e => { baseIdx = +e.target.value; if (t < baseIdx) t = baseIdx; setupSliders(); go(); });
 $('bLv').addEventListener('click', () => setMode('lv'));
 $('bCh').addEventListener('click', () => setMode('ch'));
@@ -604,7 +814,8 @@ window.__dbg = {
   openCx: (di, ci) => { view = { lv: 'cx', di, ci, bk: null }; drawSheet(); },
   setBand, setRegion, setPer: p => { perM = p; drawSheet(); }, closeSheet, search: q => { const r = searchAll(q); return r && { gu: r.gu.length, dong: r.dong.length, cx: r.cx.length }; },
   info: id => { const f = $('info'); return infoHtml(id, t); },
-  cell: (id, i) => cell(id, i), months: () => MONTHS, detail: () => detail
+  cell: (id, i) => cell(id, i), months: () => MONTHS, detail: () => detail,
+  map: () => map, dong: () => DONG, dCalc: (pid, i) => DONG && dCalc(DONG.polys[pid], i), ds: () => DS, setSheet: st => setSheetState(st), pickPoly, sheet: () => sheetState
 };
 </script>
 </body>
