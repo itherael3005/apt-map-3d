@@ -285,7 +285,45 @@ function pads() {
   if (open) return { top: 120, bottom: (sheetState === 'full' ? Math.round(innerHeight * 0.46) : $('sheet').offsetHeight) + 8, left: 0, right: 0 };
   return { top: 150, bottom: $('panel').offsetHeight + 6, left: 0, right: 0 };
 }
-function fitPad() { if (map) map.easeTo({ padding: pads(), duration: 0 }); }
+function fitPad() { if (!map) return; if (dongMode && DONG && !userMoved) fitGu(300); else map.easeTo({ padding: pads(), duration: 0 }); }
+let userMoved = false;
+// 구 덩어리를 지도 보이는 영역(검색창 아래~시트 위) 가운데에 크게: 기울기를 바꿔 가며 화면에 투영한 상자를 재서 맞춘다
+function fitGu(dur) {
+  if (!DONG || !DONG.bbox) return;
+  const b = DONG.bbox, pd = pads(), W = innerWidth, H = innerHeight;
+  const rect = { x0: pd.left + 22, x1: W - pd.right - 22, y0: pd.top + 6, y1: H - pd.bottom - 6 };
+  const rw = rect.x1 - rect.x0, rh = rect.y1 - rect.y0;
+  let bb = b;   // 멀리 떨어진 섬·비지 조각이 상자를 부풀리지 않게 꼭짓점 위아래 1.5%씩 잘라 낸 상자
+  try {
+    const X = [], Y = [];
+    for (const f of DONG.fc.features) for (const poly of f.geometry.coordinates) for (const c of poly[0]) { X.push(c[0]); Y.push(c[1]); }
+    X.sort((a, c) => a - c); Y.sort((a, c) => a - c);
+    if (X.length > 50) { const k = Math.floor(X.length * 0.015); bb = [[X[k], Y[k]], [X[X.length - 1 - k], Y[Y.length - 1 - k]]]; }
+  } catch (e) { bb = b; }
+  const cs = [[bb[0][0], bb[0][1]], [bb[1][0], bb[0][1]], [bb[1][0], bb[1][1]], [bb[0][0], bb[1][1]]];
+  const save = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), padding: map.getPadding() };
+  const scr = () => { const q = cs.map(c => map.project(c)); const xs = q.map(a => a.x), ys = q.map(a => a.y);
+    const mpp = 78271.5 * Math.cos(map.getCenter().lat * Math.PI / 180) / Math.pow(2, map.getZoom()), hp = 0.6 * Math.max(500, DONG.dimM * 0.3) / mpp * Math.sin(map.getPitch() * Math.PI / 180);   // 기둥 높이만큼 위쪽을 더 쳐 줌
+    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys) - hp, y1: Math.max(...ys) }; };
+  let best = null;
+  for (const pitch of [58, 52, 46, 40]) {
+    map.jumpTo({ padding: pd, pitch, bearing: 0, center: [(bb[0][0] + bb[1][0]) / 2, (bb[0][1] + bb[1][1]) / 2], zoom: 10 });
+    for (let k = 0; k < 6; k++) {
+      let r = scr(); const sc = Math.min(rw / (r.x1 - r.x0), rh / (r.y1 - r.y0));
+      map.jumpTo({ zoom: Math.min(13, map.getZoom() + Math.log2(sc)) });
+      r = scr();
+      const dx = (rect.x0 + rect.x1) / 2 - (r.x0 + r.x1) / 2, dy = (rect.y0 + rect.y1) / 2 - (r.y0 + r.y1) / 2;
+      const cp = map.project(map.getCenter());
+      map.jumpTo({ center: map.unproject([cp.x - dx, cp.y - dy]) });
+    }
+    const r = scr(), fh = (r.y1 - r.y0) / rh, fw = (r.x1 - r.x0) / rw;
+    const cand = { pitch, zoom: map.getZoom(), center: map.getCenter(), area: fh * fw };
+    if (!best || cand.area > best.area * 1.01) best = cand;
+  }
+  map.jumpTo(save);
+  if (!best) return;
+  map.easeTo({ center: best.center, zoom: best.zoom, pitch: best.pitch, bearing: 0, padding: pd, duration: dur });
+}
 window.addEventListener('resize', () => setTimeout(fitPad, 200));
 function setupSliders() { const s = $('slider'); s.min = mode === 'ch' ? baseIdx : 0; s.max = N - 1; s.value = t; }
 
@@ -400,6 +438,14 @@ function updateLabels() {
     l.m.setOffset([0, -Math.round(h / mpp * sp) - 2]);
     const isSel = l.P.id === selPid; l.el.classList.toggle('sel', isSel);
     l.el.style.display = ((isSel || l.w / mpp > 30) && r) ? '' : 'none';
+    l.pr = (isSel ? 2 : 0) + (r ? Math.max(0, Math.min(1, ((mode === 'lv' ? (x - DS.lo) / (DS.hi - DS.lo) : x / DS.S / 2 + 0.5)))) : 0);
+  }
+  // 겹치는 이름표는 선택된 동 > 값 큰 동 순으로 하나만 남긴다
+  const shown = LBL.filter(l => l.el.style.display !== 'none').sort((a, b) => b.pr - a.pr), kept = [];
+  for (const l of shown) {
+    const q = l.el.getBoundingClientRect();
+    if (!q.width) continue;
+    if (kept.some(k => q.left < k.right + 2 && q.right > k.left - 2 && q.top < k.bottom + 1 && q.bottom > k.top - 1)) l.el.style.display = 'none'; else kept.push(q);
   }
 }
 function setDongView(on) {   // 구를 열면 다른 구는 지우고(희미한 윤곽만) 그 구만 동 단위로
@@ -439,9 +485,7 @@ async function openGu(id, ease) {
   DONG = dg; setDongView(!!dg); legend();
   if (ease !== false) {
     if (dg) {   // 시트 높이만큼 지도 가장자리를 먼저 맞춘 뒤, 남은 영역에 구가 꽉 차도록 맞춘다
-      map.jumpTo({ padding: pads() });
-      const cam = map.cameraForBounds(dg.bbox, { padding: { top: 28, bottom: 14, left: 22, right: 22 } });
-      map.easeTo({ center: cam.center, zoom: Math.min(cam.zoom, 13), pitch: 55, bearing: 0, duration: 700 });
+      userMoved = false; fitGu(700);
     }
     else { const f = GEO.features.find(x => x.properties.id === id); map.easeTo({ center: bboxCenter(f), padding: pads(), zoom: Math.max(map.getZoom(), 8.6), duration: 500 }); }
   }
@@ -677,6 +721,7 @@ async function boot() {
     window.__ready = true;
   });
   map.on('zoom', updateLabels); map.on('pitch', updateLabels);
+  map.on('dragstart', e => { if (e.originalEvent) userMoved = true; }); map.on('zoomstart', e => { if (e.originalEvent) userMoved = true; }); map.on('pitchstart', e => { if (e.originalEvent) userMoved = true; });
   map.on('click', e => {
     if (dongMode) {
       const ds = map.queryRenderedFeatures(e.point, { layers: ['dext'] });
