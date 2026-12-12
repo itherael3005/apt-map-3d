@@ -1,5 +1,5 @@
 // 오프라인용 서비스 워커: 한 번 열면 화면·라이브러리·자료를 기기에 저장하고, 이후 인터넷 없이도 연다.
-const V = 'apt3d-v7';
+const V = 'apt3d-v8';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css',
   'data/meta.json', 'data/sgg.json', 'data/sgg.geojson'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
