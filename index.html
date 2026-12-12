@@ -30,6 +30,8 @@
   button { background:#262d38; color:var(--tx); border:1px solid #3a4352; border-radius:10px; padding:8px 12px; font-size:13.5px; font-weight:600; font-family:inherit; }
   button:disabled { opacity:.35; }
   #kindRow button { flex:1; padding:7px 4px; }
+  #newRow { margin:2px 0; } #newRow button { padding:3px 10px; font-size:12px; white-space:nowrap; flex:none; } #newRow button.dim { opacity:.4; }
+  #shCtl #newRow { margin:1px 0; }
   button.on { background:var(--ac); color:#1b1204; border-color:var(--ac); }
   #play { min-width:70px; }
   input[type=range] { flex:1; accent-color:var(--ac); height:28px; min-width:0; }
@@ -151,6 +153,7 @@
       <input id="slider" type="range" min="0" max="0" step="1" value="0" aria-label="월">
     </div>
     <div class="row" id="kindRow"><button id="kSale" class="on">매매</button><button id="kRent">전세</button><button id="kRate">전세가율</button></div>
+    <div class="row" id="newRow" style="display:none"><button id="kNew" title="계약 구분이 '신규'인 전세만 봅니다(갱신 계약 제외)">신규만</button><span id="newNote" class="dt"></span></div>
     <div class="row">
       <button id="bLv" class="on">가격 수준</button>
       <button id="bCh">변동률</button>
@@ -166,8 +169,8 @@
   </div>
   <div class="chips" id="regChips"><b>지역</b><button data-r="" class="on">서울+경기</button><button data-r="11">서울</button><button data-r="41">경기</button></div>
   <div id="srcline">자료: 국토교통부 아파트 매매·전월세 실거래가(공공데이터포털) · <a href="#" id="aboutBtn">안내·출처 보기</a></div>
-  <div id="about" style="display:none"><div id="lownote">회색빛 = 수준은 그 달 거래 5건 미만(전세가율은 전세·매매 중 하나라도), 변동률은 비교 짝 5개 미만(수치 불안정). 회색 = 거래 없음.</div>
-  <div id="src">전세 = 월세가 없는 전월세 계약(보증금 ÷ 전용면적의 중앙값, 월세가 낀 계약은 값에서 뺌). 전세가율 = 전세 ㎡당 중앙값 ÷ 매매 ㎡당 중앙값 × 100(같은 지역·같은 달·같은 평형). 전월세 자료는 내려받은 달까지만 있어 그 이전 달은 '전세 자료 수집 중'으로 비어 있습니다. 최근 1~2개월은 신고 시차로 거래가 덜 들어와 있어 나중에 달라질 수 있습니다. 취소된 거래는 가격 계산에서 뺐습니다.
+  <div id="about" style="display:none"><div id="lownote">회색빛 = 수준은 그 달 거래 5건 미만, 변동률은 비교 짝 5개 미만(수치 불안정). 회색 = 거래 없음. 전세가율이 회색이고 '거래 적음'이면 같은 단지·면적의 전세·매매 짝이 구는 10개, 동은 5개 미만이라 값을 내지 않은 것입니다.</div>
+  <div id="src">전세 = 월세가 없는 전월세 계약(보증금 ÷ 전용면적의 중앙값, 월세가 낀 계약은 값에서 뺌). 전세가율 = 같은 단지·같은 면적(전용면적 차 1㎡ 이내)에서 전세와 매매가 모두 있는 짝마다 (전세 보증금 ÷ 매매가)를 구해, 구(동)별로 그 짝 비율들의 중앙값을 냅니다. 짝은 그 달 포함 최근 3개월 거래로 만들고, 짝이 구 10개·동 5개 미만이면 값을 내지 않습니다. '신규만'은 계약 구분이 '신규'인 전세만 쓰는 켬/끔(갱신 계약 제외)으로, 계약 구분이 신고되기 시작한 2021-06 계약부터 쓸 수 있고 그 안에도 구분이 비어 있는 계약은 빠집니다. 전월세 자료는 내려받은 달까지만 있어 그 이전 달은 '전세 자료 수집 중'으로 비어 있습니다. 최근 1~2개월은 신고 시차로 거래가 덜 들어와 있어 나중에 달라질 수 있습니다. 취소된 거래는 가격 계산에서 뺐습니다.
   자료: 국토교통부 아파트 매매·전월세 실거래가(공공데이터포털), 경계: 구·시·군 = <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>(CC BY 4.0, 원자료 통계청 SGIS, 공공누리 제1유형), 동(법정동) = 지오서비스 법정 읍면동 경계 2023-07판(원자료 도로명주소 DB 행정구역도). 지도 엔진: MapLibre GL JS(BSD-3-Clause). 이 앱의 수치는 위 자료로 계산한 참고용이며 투자·거래 판단의 근거가 아닙니다. 집계 중앙값이라 개별 단지 시세와 다를 수 있습니다.</div></div>
 </div>
 
@@ -210,35 +213,64 @@ let map;
 // 구 2개 비교: cmp = {a, b}(두 구 코드), cmpPick = 두 번째 구를 고르는 중
 let cmp = null, cmpPick = false, detailB = null, GLBL = [], CMP_LAYOUT = 'auto', SIDE_RATIO = 2;
 const CA = '#ffb454', CB = '#5fc8ff';
-let kind = 'sale', RENT = null, RMETA = null, ROK = null, RLOAD = null;
+let kind = 'sale', RENTV = {}, RATEV = {}, RMETA = null, RTMETA = null, ROK = null, RLOAD = {}, RMLOAD = null;
+let newOnly = false, NEWB = -1;   // 신규만 스위치: contractType 이 채워진 첫 달 번호(NEWB) 이후의 달에서만 먹는다
 const rdcache = {};
 const RATE_TH = [40, 45, 50, 55, 60, 65, 70, 75, 80];
 const jget = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
 const rentOn = () => kind !== 'sale';
 const rfull = (a, fill) => { const out = new Array(N).fill(fill); for (let k = 0; k < a.length; k++) out[RMETA.o + k] = a[k]; return out; };   // 파일은 첫 완결 달부터라 앞을 채워 매매와 같은 달 번호로
 const rex = d => { const o = { m: rfull(d.m, null), n: rfull(d.n, 0), m3: rfull(d.m3, null) }; if (d.m12) o.m12 = rfull(d.m12, null); if (d.nm) o.nm = rfull(d.nm, 0); return o; };
-function loadRent() {
-  if (!RLOAD) RLOAD = Promise.all([jget('data/rent/meta.json'), jget('data/rent/sgg.json')]).then(([m, s]) => {
-    RMETA = m; ROK = new Array(N).fill(0); m.ok.forEach((v, k) => { ROK[m.o + k] = v; });
-    for (const c in s) { const g = rex(s[c]); g.b = s[c].b.map(rex); s[c] = g; }
-    RENT = s;
+// 전세가율 자료: v = 전세가율 % x 10(0 = 거래 적음), n = 같은 단지·면적 짝 개수. ser = 그래프용(선만)
+const rrate = d => { const v = rfull(d.v, 0), n = rfull(d.n, 0), m3 = v.map(x => x ? x / 10 : null); return { v, n, ser: { m: [], m3, m12: m3, n } }; };
+// 신규만을 쓸 수 있는 가장 이른 달: 전세는 월(또는 3개월 합산)로, 전세가율은 최근 3개월 거래로 만들어서 창의 첫 달이 구분이 채워진 뒤여야 한다
+const newMin = () => NEWB < 0 ? Infinity : NEWB + (kind === 'rate' || smooth ? 2 : 0);
+const newAvail = i => i >= newMin();
+const vkAt = i => newOnly && rentOn() && newAvail(i) ? 'new' : 'all';   // 그 달 값에 쓰는 자료 벌
+const vkS = () => newOnly && rentOn() ? 'new' : 'all';                    // 그래프(여러 달)에 쓰는 자료 벌
+function loadRent(v) {   // v: 'all' | 'new'. 구 단위 전세·전세가율을 처음 고를 때 한 번씩만 불러온다
+  v = v || 'all';
+  if (!RMLOAD) RMLOAD = Promise.all([jget('data/rent/meta.json'), jget('data/rate/meta.json')]).then(([m, rm]) => {
+    RMETA = m; RTMETA = rm; ROK = new Array(N).fill(0); m.ok.forEach((x, k) => { ROK[m.o + k] = x; });
+    NEWB = m.new_from ? MONTHS.indexOf(m.new_from) : -1;
   });
-  return RLOAD;
+  if (!RLOAD[v]) RLOAD[v] = RMLOAD.then(() => Promise.all([jget(v === 'new' ? 'data/rent/new/sgg.json' : 'data/rent/sgg.json'), jget(`data/rate/${v}/sgg.json`)])).then(([s, q]) => {
+    for (const c in s) { const g = rex(s[c]); g.b = s[c].b.map(rex); s[c] = g; }
+    for (const c in q) { const g = rrate(q[c]); g.b = q[c].b.map(rrate); q[c] = g; }
+    RENTV[v] = s; RATEV[v] = q;
+  });
+  return RLOAD[v];
 }
-function loadRentDong(id) {
-  if (!rdcache[id]) rdcache[id] = jget(`data/rent/dong/${id}.json`).then(raw => ({
-    di: raw.di.map(s => s && rex(s)),
-    polys: Object.fromEntries(Object.entries(raw.polys).map(([pid, ser]) => [pid, ser.map(tri => [rfull(tri[0], 0), rfull(tri[1], 0), rfull(tri[2], 0)])]))
+function loadRentDong(id, v) {
+  const k = v + id;
+  if (!rdcache[k]) rdcache[k] = Promise.all([jget(`data/rent/${v === 'new' ? 'new/' : ''}dong/${id}.json`), jget(`data/rate/${v}/dong/${id}.json`)]).then(([raw, rq]) => ({
+    R: { di: raw.di.map(s => s && rex(s)),
+         polys: Object.fromEntries(Object.entries(raw.polys).map(([pid, ser]) => [pid, ser.map(tri => [rfull(tri[0], 0), rfull(tri[1], 0), rfull(tri[2], 0)])])) },
+    Q: { di: rq.di.map(s => s && rrate(s)),
+         polys: Object.fromEntries(Object.entries(rq.polys).map(([pid, ser]) => [pid, ser.map(x => [rfull(x[0], 0), rfull(x[1], 0)])])) }
   }));
-  return rdcache[id];
+  return rdcache[k];
 }
+const vlist = () => newOnly ? ['all', 'new'] : ['all'];
 async function needRent(dg) {   // 전세 보기에 필요한 자료(구 단위 + 열린 구의 동 단위, 구 비교면 두 구 모두)
   if (!rentOn()) return;
-  await loadRent();
+  for (const v of vlist()) await loadRent(v);
   if (!dg) return;
   const parts = dg.parts || [dg];
-  for (const p of parts) if (!p.R) p.R = await loadRentDong(p.code).catch(e => { $('err').textContent = '전세 동 자료 오류: ' + e.message; return null; });
-  if (dg.parts && !dg.R) dg.R = { polys: Object.assign({}, ...parts.map(p => p.R ? p.R.polys : {})), di: [] };
+  for (const p of parts) {
+    p.R = p.R || {}; p.Q = p.Q || {};
+    for (const v of vlist()) if (!p.R[v]) {
+      const x = await loadRentDong(p.code, v).catch(e => { $('err').textContent = '전세 동 자료 오류: ' + e.message; return null; });
+      if (x) { p.R[v] = x.R; p.Q[v] = x.Q; }
+    }
+  }
+  if (dg.parts) {   // 구 2개 비교: 두 구의 경계 id 는 겹치지 않으므로 합쳐서 하나로
+    dg.R = {}; dg.Q = {};
+    for (const v of vlist()) {
+      dg.R[v] = { polys: Object.assign({}, ...parts.map(p => p.R[v] ? p.R[v].polys : {})), di: [] };
+      dg.Q[v] = { polys: Object.assign({}, ...parts.map(p => p.Q[v] ? p.Q[v].polys : {})), di: [] };
+    }
+  }
 }
 const CHG = {};
 // 동 3D: 구를 열면 그 구만 떼어 동(법정동) 경계로 다시 그린다
@@ -261,17 +293,20 @@ function cell(id, i) {
   return { v, n: nsum(d.n, i, smooth ? 3 : 1) };
 }
 function rentCell(id, i) {
-  const d0 = RENT && RENT[id]; if (!d0 || i < 0 || !ROK[i]) return null;
+  const d0 = RENTV[vkAt(i)] && RENTV[vkAt(i)][id]; if (!d0 || i < 0 || !ROK[i]) return null;
   const d = band >= 0 ? d0.b[band] : d0, v = smooth ? d.m3[i] : d.m[i]; if (v == null) return null;
   return { v, n: nsum(d.n, i, smooth ? 3 : 1), nm: band < 0 ? nsum(d0.nm, i, smooth ? 3 : 1) : null };
 }
-function rateOf(r, s) {   // 전세가율 = 전세 ㎡당 ÷ 매매 ㎡당 x 100. 건수는 둘 중 적은 쪽
-  if (!r || !s) return null;
-  const n = Math.min(r.n, s.n); return { v: r.v / s.v * 100, n, rv: r.v, sv: s.v, rn: r.n, sn: s.n, nm: r.nm, low: n < LOW };
+// 전세가율 = 같은 단지·같은 면적 짝마다 (전세 ÷ 매매) 를 구해 그 중앙값(최근 3개월 거래로 짝을 만듦). 짝이 적으면 v = null(거래 적음)
+function rateRaw(id, i) {
+  const d0 = RATEV[vkAt(i)] && RATEV[vkAt(i)][id]; if (!d0 || i < 0 || !ROK[i]) return null;
+  const d = band >= 0 ? d0.b[band] : d0;
+  return { v: d.v[i] ? d.v[i] / 10 : null, n: d.n[i] };
 }
+function rateCalc(id, i) { const c = rateRaw(id, i); return c && c.v != null ? { v: c.v, n: c.n, pairs: c.n, low: false } : null; }
 function calc(id, i) {
   if (kind === 'rent') { const c = rentCell(id, i); return c && { v: c.v, n: c.n, nm: c.nm, low: c.n < LOW }; }
-  if (kind === 'rate') return rateOf(rentCell(id, i), cell(id, i));
+  if (kind === 'rate') return rateCalc(id, i);
   const c = cell(id, i); if (!c && mode === 'lv') return null;
   if (mode === 'lv') return { v: c.v, n: c.n, low: c.n < LOW };
   return chgCalc(id, i, c);
@@ -308,6 +343,7 @@ function render() {
   $('datesub').textContent = partial(t) ? '신고 시차로 덜 들어옴' : (mode === 'ch' ? (t === baseIdx ? '기준 월' : `기준 ${MONTHS[baseIdx]} 대비`) : '');
   if (mode === 'ch' && partial(t)) $('datesub').textContent = `기준 ${MONTHS[baseIdx]} 대비 · 신고 시차로 덜 들어옴`;
   if (noRent(t)) $('datesub').textContent = '전세 자료 수집 중';
+  updateNewRow();
   if (dongMode) renderDong();
   else for (const f of GEO.features) {
     const id = f.properties.id, r = calc(id, t);
@@ -328,7 +364,7 @@ function legend() {
   if (mode === 'lv') {
     const th = dsOn && kind !== 'rate' ? DS.th : lvTh(), u = kind === 'rate' ? '%' : '';
     sp[0].textContent = `${th[0].toLocaleString()}${u} 이하`; sp[2].textContent = `${th[th.length - 1].toLocaleString()}${u} 이상`;
-    sp[1].textContent = (kind === 'rate' ? '전세가율 (전세 ÷ 매매 ㎡당 중앙값)' : kind === 'rent' ? '만원/㎡ (전세 ㎡당 중앙값)' : '만원/㎡ (㎡당 중앙값)') + (kind === 'rate' ? '' : sc);
+    sp[1].textContent = (kind === 'rate' ? '전세가율 (같은 단지·면적의 전세 ÷ 매매, 최근 3개월)' : kind === 'rent' ? '만원/㎡ (전세 ㎡당 중앙값)' : '만원/㎡ (㎡당 중앙값)') + (kind === 'rate' ? '' : sc);
   }
   else { const th = dsOn ? DS.th : TH_CH; sp[0].textContent = `${nf(th[0])}% 이하`; sp[1].textContent = '0' + sc; sp[2].textContent = `+${nf(th[th.length - 1])}% 이상`; }
 }
@@ -336,12 +372,13 @@ function infoHtml(id, i) {
   const f = GEO.features.find(x => x.properties.id === id), r = calc(id, i);
   let h = `<span class="nm">${esc(f.properties.name)}</span>`;
   if (noRent(i)) return h + `<span class="pc" style="color:#8e98a6">전세 자료 수집 중</span><div class="dt">${MONTHS[i]}은 전월세 자료가 아직 다 모이지 않았습니다.</div>`;
+  if (!r && kind === 'rate') { const c = rateRaw(id, i); return h + `<span class="pc" style="color:#8e98a6">거래 적음</span><div class="dt">${MONTHS[i]} 같은 단지·면적 전세·매매 짝 ${c ? c.n : 0}개 (구는 짝이 ${RTMETA.min_gu}개 이상일 때만 값을 보임, 최근 3개월 거래 기준)</div>`; }
   if (!r) return h + `<span class="pc" style="color:#8e98a6">${rentOn() ? '전세 거래 없음' : '거래 없음'}</span><div class="dt">${MONTHS[i]}에 신고된 ${rentOn() ? '전세 ' : ''}거래가 없습니다.</div>`;
   if (rentOn()) {
-    const kd = (band >= 0 ? BLAB[band] + ' ' : '') + (smooth ? '3개월 합산' : '월');
+    const kd = (band >= 0 ? BLAB[band] + ' ' : '') + (smooth ? '3개월 합산' : '월') + (vkAt(i) === 'new' ? ' 신규 계약만' : '');
     h += `<span class="pc">${valS(r)}</span>`;
     if (kind === 'rent') h += `<div class="dt">${MONTHS[i]} ${kd} 전세 중앙값 ${fmt1(r.v)}만원/㎡ (평당 약 ${Math.round(r.v * PY).toLocaleString()}만원) · 전세 ${r.n}건` + (r.nm != null ? ` · 월세 낀 계약 ${r.nm}건은 뺌` : '');
-    else h += `<div class="dt">${MONTHS[i]} ${kd} 전세 ${fmt1(r.rv)} ÷ 매매 ${fmt1(r.sv)}만원/㎡ · 전세 ${r.rn}건, 매매 ${r.sn}건`;
+    else h += `<div class="dt">${MONTHS[i]} ${band >= 0 ? BLAB[band] + ' ' : ''}${vkAt(i) === 'new' ? '신규 전세만 · ' : ''}같은 단지·면적 짝 ${r.n}개의 (전세 ÷ 매매) 중앙값 · 최근 3개월 거래로 짝을 만듦`;
     if (r.low) h += `<br><span class="low">건수 적음(5건 미만): 수치가 크게 흔들릴 수 있음</span>`;
     return h + '</div>';
   }
@@ -450,10 +487,14 @@ function dPolyLv(s, i) {
 function dCalc(P, i) {
   if (!P.s) return null;
   if (mode === 'lv') {
-    const s = dPolyLv(P.s, i);
-    if (kind === 'sale') return s && { ...s, low: s.n < LOW };
-    const R = DONG.R && DONG.R.polys[P.id], r = R && ROK[i] ? dPolyLv(R, i) : null;
-    return kind === 'rent' ? r && { ...r, low: r.n < LOW } : rateOf(r, s);
+    if (kind === 'sale') { const s = dPolyLv(P.s, i); return s && { ...s, low: s.n < LOW }; }
+    const vk = vkAt(i);
+    if (kind === 'rate') {   // 동(경계) 안 동들의 같은 단지·면적 짝 전세가율 중앙값. 짝 5개 미만이면 거래 적음(null)
+      const q = DONG.Q && DONG.Q[vk] && DONG.Q[vk].polys[P.id]; if (!q || !ROK[i]) return null;
+      const v = q[band + 1][0][i]; return v ? { v: v / 10, n: q[band + 1][1][i], pairs: q[band + 1][1][i], low: false } : null;
+    }
+    const R = DONG.R && DONG.R[vk] && DONG.R[vk].polys[P.id], r = R && ROK[i] ? dPolyLv(R, i) : null;
+    return r && { ...r, low: r.n < LOW };
   }
   const pr = dPaired(P, baseIdx, i); if (!pr) return null;
   const mv = P.s[0][0][i];
@@ -461,7 +502,7 @@ function dCalc(P, i) {
 }
 // 이 구 안의 동 값 범위에 맞춘 눈금(색 구간·높이): 달이 바뀌어도 눈금은 그대로
 function dsFor() {
-  const key = [DONG.code, kind, mode, mode === 'lv' ? band : baseIdx, mode === 'lv' ? smooth : ''].join('|');
+  const key = [DONG.code, kind, mode, mode === 'lv' ? band : baseIdx, mode === 'lv' ? smooth : '', newOnly].join('|');
   if (DS && DS.key === key) return DS;
   const vals = [], i0 = mode === 'ch' ? baseIdx : 0;
   for (const P of DONG.list) for (let i = i0; i < N - 2; i++) { const r = dCalc(P, i); if (r && !r.low) vals.push(mode === 'lv' ? r.v : r.p); }
@@ -659,11 +700,11 @@ function drawCmp() {
   const A = detail, B = detailB, ids = [A.code, B.code], cols = [CA, CB];
   $('crumb').textContent = ['지도', A.name, B.name].join(' › ');
   $('shLink').style.display = 'none'; setDsel('');
-  const rentReady = !!(RENT && ROK), noR = rentReady && !ROK[t];
-  const S = ids.map(id => cell(id, t)), R = ids.map(id => rentReady ? rentCell(id, t) : null), Q = ids.map((_, k) => rateOf(R[k], S[k]));
+  const rentReady = !!(RENTV[vkAt(t)] && ROK), noR = rentReady && !ROK[t];
+  const S = ids.map(id => cell(id, t)), R = ids.map(id => rentReady ? rentCell(id, t) : null), Q = ids.map(id => rentReady ? rateRaw(id, t) : null);
   const cur = kind === 'rent' ? R : kind === 'rate' ? Q : S;
-  $('shTitle').innerHTML = `<span style="font-size:15px">` + ids.map((id, k) => `<span style="color:${cols[k]}">${esc(k ? B.name : A.name)}</span> <b>${cur[k] ? (kind === 'rate' ? cur[k].v.toFixed(1) + '%' : fmt1(cur[k].v)) : '-'}</b>`).join(' <span class="dt">vs</span> ') + '</span>';
-  $('shSub').innerHTML = `${MONTHS[t]} ${smooth ? '3개월 합산' : '월'} · ${band >= 0 ? BLAB[band] : '전 평형'} · ${kind === 'rate' ? '전세가율(%)' : kind === 'rent' ? '전세 만원/㎡' : '매매 만원/㎡'} · 지도는 두 구 공통 눈금${DONG.side ? ' · 멀리 떨어진 두 구라 나란히 붙여 그림' : ''}`;
+  $('shTitle').innerHTML = `<span style="font-size:15px">` + ids.map((id, k) => `<span style="color:${cols[k]}">${esc(k ? B.name : A.name)}</span> <b>${kind === 'rate' ? (cur[k] && cur[k].v != null ? cur[k].v.toFixed(1) + '%' : '<span class="dt">거래 적음</span>') : cur[k] ? fmt1(cur[k].v) : '-'}</b>`).join(' <span class="dt">vs</span> ') + '</span>';
+  $('shSub').innerHTML = `${MONTHS[t]} ${kind === 'rate' ? '최근 3개월 거래' : smooth ? '3개월 합산' : '월'} · ${band >= 0 ? BLAB[band] : '전 평형'} · ${kind === 'rate' ? '전세가율(같은 단지·면적 짝, %)' : kind === 'rent' ? '전세 만원/㎡' : '매매 만원/㎡'}${vkAt(t) === 'new' ? ' · 신규 전세만' : ''} · 지도는 두 구 공통 눈금${DONG.side ? ' · 멀리 떨어진 두 구라 나란히 붙여 그림' : ''}`;
   const lowS = x => x && (x.low || (x.low === undefined && x.n < LOW)) ? ' <span class="low">건수 적음</span>' : '';
   const row = (lab, fn) => `<tr><td>${lab}</td>` + ids.map((id, k) => `<td>${fn(k, id)}</td>`).join('') + '</tr>';
   const ch = ids.map(cmpChg);
@@ -673,7 +714,7 @@ function drawCmp() {
     row('매매 거래 건수', k => S[k] ? `<b>${S[k].n}</b><small>건${smooth ? '(3개월)' : ''}${lowS(S[k])}</small>` : '<span class="dt">-</span>') +
     row('전세 ㎡당 중앙값', k => noR ? '<span class="dt">수집 중</span>' : R[k] ? `<b>${fmt1(R[k].v)}</b><small>만원/㎡${lowS(R[k])}</small>` : '<span class="dt">-</span>') +
     row('전세 거래 건수', k => noR ? '<span class="dt">수집 중</span>' : R[k] ? `<b>${R[k].n}</b><small>건${smooth ? '(3개월)' : ''}</small>` : '<span class="dt">-</span>') +
-    row('전세가율', k => noR ? '<span class="dt">수집 중</span>' : Q[k] ? `<b>${Q[k].v.toFixed(1)}%</b><small>${lowS(Q[k]).trim() || '전세÷매매'}</small>` : '<span class="dt">-</span>') + '</table>';
+    row('전세가율<br>(같은 단지·면적)', k => noR ? '<span class="dt">수집 중</span>' : Q[k] ? (Q[k].v != null ? `<b>${Q[k].v.toFixed(1)}%</b><small>짝 ${Q[k].n}개</small>` : `<span class="dt">거래 적음</span><small>짝 ${Q[k].n}개</small>`) : '<span class="dt">-</span>') + '</table>';
   const nm = (kind === 'rate' ? '전세가율' : kind === 'rent' ? '전세 가격' : '가격');
   h += perHtml() + `<div class="dt" style="margin:0 0 4px">${nm} 추이 (${band >= 0 ? BLAB[band] : '전 평형'})</div>` +
     chartN(ids.map((id, k) => ({ d: guSer(id, true), c: cols[k] })), { h: 130, legend: `<span style="color:${CA}">━ ${esc(A.name)}</span> · <span style="color:${CB}">━ ${esc(B.name)}</span>` });
@@ -745,14 +786,14 @@ function chartN(list, opts) {   // list: [{d: {m,m3,n}, c: 선 색}] (구 비교
   }
   let ticks = '';
   MONTHS.forEach((m, i) => { if (i >= s0 && m.endsWith('-01') && (N - s0 < 60 || +m.slice(0, 4) % 2 === 0)) ticks += `<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}" stroke="#1f252e"/><text x="${x(i)}" y="${H - 3}" font-size="9" fill="#6f7a89" text-anchor="middle">${m.slice(2, 4)}</text>`; });
-  const sx = x(Math.max(s0, t)), unit = kind === 'rate' ? '% (전세가율)' : kind === 'rent' ? '만원/㎡ (전세)' : '만원/㎡';
+  const sx = x(Math.max(s0, t)), unit = kind === 'rate' ? '%' : kind === 'rent' ? '만원/㎡ (전세)' : '만원/㎡';
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" data-chart="1" style="touch-action:pan-y">
     ${ticks}
     <text x="2" y="${y(hi - pad) + 3}" font-size="9" fill="#8e98a6">${Math.round(hi - pad).toLocaleString()}</text>
     <text x="2" y="${y(lo + pad) + 3}" font-size="9" fill="#8e98a6">${Math.round(lo + pad).toLocaleString()}</text>
     ${lines}
     <line x1="${sx}" x2="${sx}" y1="${T}" y2="${H - B}" stroke="#fff" stroke-width="1" stroke-dasharray="3 2"/></svg>
-    <div class="dt">${opts.legend || '주황 선'} = 3개월 합산 중앙값, 점 = 월별 중앙값(속 빈 점 = 그 달 5건 미만) · 단위 ${unit} · 그래프를 누르면 그 달로 이동</div>`;
+    <div class="dt">${kind === 'rate' ? `${opts.legend || '주황 선'} = 그 달 같은 단지·면적 짝의 전세÷매매 중앙값(최근 3개월 거래로 짝을 만듦, 짝이 적은 달은 끊김)` : `${opts.legend || '주황 선'} = 3개월 합산 중앙값, 점 = 월별 중앙값(속 빈 점 = 그 달 5건 미만)`} · 단위 ${unit} · 그래프를 누르면 그 달로 이동</div>`;
 }
 const abox = a => a < 40 ? 0 : a < 60 ? 1 : a <= 85 ? 2 : a < 135 ? 3 : 4;
 function cxChart(pts) {
@@ -782,26 +823,26 @@ function mini(arr, w, h) {
   arr.forEach((a, i) => { if (a == null) { pen = false; return; } p += (pen ? 'L' : 'M') + (w * i / (arr.length - 1)).toFixed(1) + ' ' + (h - 2 - (h - 4) * (a - lo) / rg).toFixed(1); pen = true; });
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${p}" fill="none" stroke="#8aa4c8" stroke-width="1.3"/></svg>`;
 }
-const rateSer = (r, s) => { const f = k => !s[k] || !r[k] ? [] : s[k].map((sv, i) => sv != null && r[k][i] != null ? r[k][i] / sv * 100 : null); return { m: f('m'), m3: f('m3'), m12: f('m12'), n: s.n.map((x, i) => Math.min(x, r.n[i])) }; };
-const rateCache = {};
 function guSer(code, byBand) {   // 고른 것(매매/전세/전세가율)에 맞는 구 월별 계열. byBand: 평형 구간 고르기를 따름(구 비교 그래프)
   const sb = x => byBand && band >= 0 ? x.b[band] : x;
   if (kind === 'sale') return sb(SGG[code]);
-  if (kind === 'rent') return sb(RENT[code]);
-  if (byBand && band >= 0) return rateSer(sb(RENT[code]), sb(SGG[code]));
-  return rateCache[code] || (rateCache[code] = rateSer(RENT[code], SGG[code]));
+  if (kind === 'rent') return sb(RENTV[vkS()][code]);
+  return sb(RATEV[vkS()][code]).ser;
 }
-function dongSer(u, di) {   // 동 월별 계열(전세·전세가율은 전월세 자료가 없는 동이면 null)
+function dongSer(u, di) {   // 동 월별 계열(전세·전세가율은 자료가 없는 동이면 null)
   if (kind === 'sale') return u;
-  const Rd = DONG && DONG.R && DONG.R.di[di]; if (!Rd) return null;
-  return kind === 'rent' ? Rd : rateSer(Rd, u);
+  if (kind === 'rate') { const Q = DONG && DONG.Q && DONG.Q[vkS()] && DONG.Q[vkS()].di[di]; return Q ? Q.ser : null; }
+  return (DONG && DONG.R && DONG.R[vkS()] && DONG.R[vkS()].di[di]) || null;
 }
 function dongStat(u, i, di) {
-  if (rentOn()) {
-    const sr = dongSer(u, di); if (!sr) return { v: null, n12: 0, chg: null, pairs: 0, low: true, plow: false };
-    const v = ROK[i] ? sr.m12[i] : null, Rd = DONG.R.di[di];
-    const n12 = kind === 'rate' ? Math.min(nsum(Rd.n, i, 12), nsum(u.n, i, 12)) : nsum(sr.n, i, 12);
-    return { v, n12, chg: null, pairs: 0, low: n12 < LOW, plow: false };
+  if (kind === 'rate') {   // 같은 단지·면적 짝 전세가율(최근 3개월 거래). 짝 5개 미만이면 v = null(거래 적음)
+    const Q = DONG.Q[vkAt(i)].di[di], v = Q && ROK[i] && Q.v[i] ? Q.v[i] / 10 : null;
+    return { v, n12: Q ? Q.n[i] : 0, chg: null, pairs: 0, low: v == null, plow: false };
+  }
+  if (kind === 'rent') {
+    const Rd = DONG.R[vkAt(i)].di[di]; if (!Rd) return { v: null, n12: 0, chg: null, pairs: 0, low: true, plow: false };
+    const n12 = nsum(Rd.n, i, 12);
+    return { v: ROK[i] ? Rd.m12[i] : null, n12, chg: null, pairs: 0, low: n12 < LOW, plow: false };
   }
   const v = u.m12[i], n12 = nsum(u.n, i, 12);
   const chg = u.yc ? u.yc[i] : null, pairs = u.yn ? u.yn[i] : 0;
@@ -829,10 +870,10 @@ function drawSheet() {
   const body = $('shMain');
   setDsel(view.di != null && DONG ? DONG.diPoly[view.di] : '');
   if (view.lv === 'gu') {
-    $('shTitle').innerHTML = esc(gu.name) + (r ? `<span class="pc ${mode === 'ch' ? pcls(r.p) : ''}">${mode === 'ch' ? pctS(r.p) : valS(r)}</span>` : `<span class="pc dt">${noRent(t) ? '전세 자료 수집 중' : '거래 없음'}</span>`);
-    $('shSub').innerHTML = noRent(t) ? `${MONTHS[t]}은 전월세 자료가 아직 다 모이지 않았습니다(전세 자료 수집 중)` : !r ? `${MONTHS[t]} 신고 ${rentOn() ? '전세 ' : ''}거래 없음` : rentOn()
-      ? (kind === 'rent' ? `${MONTHS[t]} ${smooth ? '3개월 합산' : '월'} 전세 중앙값 ${fmt1(r.v)}만원/㎡ · 전세 ${r.n}건` + (r.nm != null ? ` (월세 낀 ${r.nm}건 뺌)` : '')
-        : `${MONTHS[t]} 전세 ${fmt1(r.rv)} ÷ 매매 ${fmt1(r.sv)}만원/㎡ · 전세 ${r.rn}건, 매매 ${r.sn}건`) + (r.low ? ' · <span class="low">5건 미만</span>' : '')
+    $('shTitle').innerHTML = esc(gu.name) + (r ? `<span class="pc ${mode === 'ch' ? pcls(r.p) : ''}">${mode === 'ch' ? pctS(r.p) : valS(r)}</span>` : `<span class="pc dt">${noRent(t) ? '전세 자료 수집 중' : kind === 'rate' ? '거래 적음' : '거래 없음'}</span>`);
+    $('shSub').innerHTML = noRent(t) ? `${MONTHS[t]}은 전월세 자료가 아직 다 모이지 않았습니다(전세 자료 수집 중)` : !r && kind === 'rate' ? `${MONTHS[t]} 같은 단지·면적 전세·매매 짝 ${(rateRaw(gu.code, t) || { n: 0 }).n}개 · 짝이 ${RTMETA.min_gu}개 이상일 때만 값을 보임(최근 3개월 거래)` : !r ? `${MONTHS[t]} 신고 ${rentOn() ? '전세 ' : ''}거래 없음` : rentOn()
+      ? (kind === 'rent' ? `${MONTHS[t]} ${smooth ? '3개월 합산' : '월'} ${vkAt(t) === 'new' ? '신규 ' : ''}전세 중앙값 ${fmt1(r.v)}만원/㎡ · 전세 ${r.n}건` + (r.nm != null ? ` (월세 낀 ${r.nm}건 뺌)` : '')
+        : `${MONTHS[t]} 같은 단지·면적 짝 ${r.n}개의 (전세 ÷ 매매) 중앙값 · 최근 3개월 거래${vkAt(t) === 'new' ? ' · 신규 전세만' : ''}`) + (r.low ? ' · <span class="low">5건 미만</span>' : '')
       : mode === 'ch'
       ? `${MONTHS[t]}±1개월 대 기준 ${MONTHS[baseIdx]}±1개월 · 같은 단지·같은 면적끼리 비교, 짝 ${r.pairs}개` + (r.low ? ' · <span class="low">짝 적음</span>' : '')
       : `${MONTHS[t]} ${smooth ? '3개월 합산' : '월'} 중앙값 ${fmt1(r.v)}만원/㎡ · 거래 ${r.n}건` + (r.low ? ' · <span class="low">5건 미만</span>' : '');
@@ -843,12 +884,12 @@ function drawSheet() {
     let h = perHtml() + `<div class="dt" style="margin:0 0 4px">${esc(gu.name)} ${kind === 'rate' ? '전세가율' : kind === 'rent' ? '전세 가격' : '가격'} 추이</div>` + chart(guSer(gu.code), {}) +
       (guFilter ? `<div class="dt" style="margin:6px 0">${esc(guFilterName)} 안의 리 ${rows.length}곳(지도는 읍·면 하나로 합쳐 그림) · <a href="#" id="gfClear" style="color:#8aa4c8">구 전체 동 보기</a></div>` : '') +
       `<div class="tools"><select id="sortSel"><option value="n">정렬: 거래 많은 순</option><option value="p">정렬: 가격 높은 순</option>${rentOn() ? '' : '<option value="c">정렬: 1년 상승률 순</option>'}</select></div>
-       <div class="dt">동(법정동) ${rows.length}곳 · ${MONTHS[t]}까지 최근 12개월 합산 ${kind === 'rate' ? '전세가율(전세÷매매 ㎡당 중앙값, 전·매매 건수 중 적은 쪽 기준)' : kind === 'rent' ? '전세 ㎡당 중앙값(12개월 모두 자료가 모인 달부터 표시)' : '㎡당 중앙값 · 1년 변동 = 같은 단지·같은 면적끼리 비교(짝 N개: 양쪽 12개월에 모두 거래가 있는 단지×면적 묶음)'}</div><div class="list">`;
+       <div class="dt">동(법정동) ${rows.length}곳 · ${kind === 'rate' ? MONTHS[t] + ' 같은 단지·면적 짝 전세가율(최근 3개월 거래, 짝 ' + RTMETA.min_dong + '개 미만이면 거래 적음)' : MONTHS[t] + '까지 최근 12개월 합산 '}${kind === 'rate' ? '' : kind === 'rent' ? '전세 ㎡당 중앙값(12개월 모두 자료가 모인 달부터 표시)' : '㎡당 중앙값 · 1년 변동 = 같은 단지·같은 면적끼리 비교(짝 N개: 양쪽 12개월에 모두 거래가 있는 단지×면적 묶음)'}</div><div class="list">`;
     for (const o of rows) {
       const s = o.s;
-      h += `<div class="it" data-di="${o.i}"><div class="l"><b>${esc(o.u.u)}</b><small>12개월 ${rentOn() ? (kind === 'rent' ? '전세 ' : '전세·매매 중 적은 쪽 ') : ''}${s.n12}건${s.low ? ' · <span class="low">건수 적음</span>' : ''}</small></div>
+      h += `<div class="it" data-di="${o.i}"><div class="l"><b>${esc(o.u.u)}</b><small>${kind === 'rate' ? `같은 단지·면적 짝 ${s.n12}개` : `12개월 ${kind === 'rent' ? '전세 ' : ''}${s.n12}건${s.low ? ' · <span class="low">건수 적음</span>' : ''}`}</small></div>
         <div>${mini(((dongSer(o.u, o.i) || {}).m12 || []).slice(0, t + 1), 56, 20)}</div>
-        <div class="r"><b>${s.v == null ? '-' : kind === 'rate' ? s.v.toFixed(1) + '%' : fmt1(s.v) + '만원/㎡'}</b>${rentOn() ? '' : `<small class="${s.chg == null ? '' : pcls(s.chg)}">${s.chg == null ? '1년 변동: 짝 없음' : pctS(s.chg) + ` (1년·짝 ${s.pairs})` + (s.plow ? ' <span class="low">짝 적음</span>' : '')}</small>`}</div></div>`;
+        <div class="r"><b>${s.v == null ? (kind === 'rate' ? '<span class="low">거래 적음</span>' : '-') : kind === 'rate' ? s.v.toFixed(1) + '%' : fmt1(s.v) + '만원/㎡'}</b>${rentOn() ? '' : `<small class="${s.chg == null ? '' : pcls(s.chg)}">${s.chg == null ? '1년 변동: 짝 없음' : pctS(s.chg) + ` (1년·짝 ${s.pairs})` + (s.plow ? ' <span class="low">짝 적음</span>' : '')}</small>`}</div></div>`;
     }
     body.innerHTML = h + '</div>';
     $('sortSel').value = sortKey; wirePer(body);
@@ -857,13 +898,13 @@ function drawSheet() {
     body.querySelectorAll('.it').forEach(el => el.onclick = () => { view = { lv: 'dong', di: +el.dataset.di, ci: null }; cxFilter = ''; drawSheet(); $('shBody').scrollTop = 0; });
     body.querySelectorAll('svg[data-chart]').forEach(wireChart);
   } else if (view.lv === 'dong') {
-    const s = dongStat(D, t, view.di), kn = kind === 'rent' ? '전세 ' : kind === 'rate' ? '전세·매매 중 적은 쪽 ' : '';
-    $('shTitle').innerHTML = `${esc(D.u)}<span class="pc">${s.v == null ? '' : kind === 'rate' ? s.v.toFixed(1) + '%' : fmt1(s.v) + '만원/㎡'}</span>`;
-    $('shSub').innerHTML = `${esc(gu.name)} · ${MONTHS[t]}까지 12개월 ${kn}${s.n12}건` + (noRent(t) ? ' · <span class="low">전세 자료 수집 중</span>' : '') + (s.chg != null ? ` · 1년 전 대비 <span class="${pcls(s.chg)}">${pctS(s.chg)}</span> (같은 단지·같은 면적끼리, 짝 ${s.pairs}개${s.plow ? ' · <span class="low">짝 적음</span>' : ''})` : ' · 1년 변동: 짝 없음') + (s.low ? ' · <span class="low">건수 적음</span>' : '');
+    const s = dongStat(D, t, view.di), kn = kind === 'rent' ? '전세 ' : '';
+    $('shTitle').innerHTML = `${esc(D.u)}<span class="pc">${s.v == null ? (kind === 'rate' && !noRent(t) ? '<span class="dt">거래 적음</span>' : '') : kind === 'rate' ? s.v.toFixed(1) + '%' : fmt1(s.v) + '만원/㎡'}</span>`;
+    $('shSub').innerHTML = `${esc(gu.name)} · ` + (kind === 'rate' ? `${MONTHS[t]} 같은 단지·면적 전세·매매 짝 ${s.n12}개(최근 3개월 거래${vkAt(t) === 'new' ? ', 신규 전세만' : ''})` : `${MONTHS[t]}까지 12개월 ${kn}${s.n12}건`) + (noRent(t) ? ' · <span class="low">전세 자료 수집 중</span>' : '') + (rentOn() ? '' : s.chg != null ? ` · 1년 전 대비 <span class="${pcls(s.chg)}">${pctS(s.chg)}</span> (같은 단지·같은 면적끼리, 짝 ${s.pairs}개${s.plow ? ' · <span class="low">짝 적음</span>' : ''})` : ' · 1년 변동: 짝 없음') + (s.low ? (kind === 'rate' ? ` · <span class="low">짝 ${RTMETA.min_dong}개 미만: 거래 적음</span>` : ' · <span class="low">건수 적음</span>') : '');
     const f = cxFilter.trim();
     const list = D.cx.map((c, i) => ({ c, i })).filter(o => (!f || o.c.n.includes(f)) && (band < 0 || (o.c.lb && o.c.lb[band])));
     const Pp = DONG && DONG.polys[DONG.diPoly[view.di]], pr = Pp && dCalc(Pp, t);
-    if (pr) $('shSub').innerHTML += `<br>지도 값(${MONTHS[t]}${Pp.d.length > 1 ? ', 읍·면 합산' : ''}): ` + (mode === 'ch' ? `기준 ${MONTHS[baseIdx]} 대비 <span class="${pcls(pr.p)}">${pctS(pr.p)}</span> (짝 ${pr.pairs})` : `${valS(pr)} (${rentOn() ? kn : '거래 '}${pr.n}건)`);
+    if (pr) $('shSub').innerHTML += `<br>지도 값(${MONTHS[t]}${Pp.d.length > 1 ? ', 읍·면 합산' : ''}): ` + (mode === 'ch' ? `기준 ${MONTHS[baseIdx]} 대비 <span class="${pcls(pr.p)}">${pctS(pr.p)}</span> (짝 ${pr.pairs})` : `${valS(pr)} (${kind === 'rate' ? '짝 ' + pr.n + '개' : (rentOn() ? kn : '거래 ') + pr.n + '건'})`);
     let h = perHtml() + `<div class="dt" style="margin:0 0 4px">${esc(D.u)} ${kind === 'rate' ? '전세가율' : kind === 'rent' ? '전세 가격' : '가격'} 추이 (전 평형)</div>` + chart(dongSer(D, view.di), { h: 110 }) +
       `<div class="tools"><input id="cxq" placeholder="단지 이름 찾기" value="${esc(cxFilter)}"></div>
        ${rentOn() ? '<div class="dt" style="margin:4px 0">단지 목록·금액은 매매 기준입니다(단지별 전세는 아직 없음).</div>' : ''}<div class="dt">단지 ${list.length}곳${band >= 0 ? ' (' + BLAB[band] + ' 거래가 있는 단지)' : ''} · 최근 거래 순 · 단지 숫자는 항상 최신 자료(최근 12개월 = ${MONTHS[Math.max(0, N - 12)]}~${MONTHS[N - 1]})</div><div class="list">`;
@@ -972,11 +1013,24 @@ async function boot() {
   });
 }
 async function setKind(k) {
-  if (k !== 'sale') { try { await loadRent(); } catch (e) { $('err').textContent = '전세 자료 오류: ' + e.message; return; } }
+  if (k !== 'sale') { try { for (const v of vlist()) await loadRent(v); } catch (e) { $('err').textContent = '전세 자료 오류: ' + e.message; return; } }
   kind = k; DS = null;
   [['kSale', 'sale'], ['kRent', 'rent'], ['kRate', 'rate']].forEach(([id, v]) => $(id).classList.toggle('on', k === v));
   $('bCh').disabled = k !== 'sale';
+  $('bSm').disabled = k === 'rate'; $('bSm').title = k === 'rate' ? '전세가율은 항상 최근 3개월 거래로 만든 같은 단지·면적 짝이라 월별/3개월 합산을 고르지 않습니다' : '월 중앙값은 건수가 적으면 들쭉날쭉합니다';
   if (k !== 'sale' && mode === 'ch') setMode('lv'); else { legend(); go(); }
+}
+function updateNewRow() {   // 신규만 스위치: 전세·전세가율을 볼 때만 보이고, 구분 자료가 없는 옛 달에서는 흐리게 + 이유 한 줄
+  const row = $('newRow'); row.style.display = rentOn() ? '' : 'none';
+  if (!rentOn()) return;
+  const av = newAvail(t);
+  $('kNew').classList.toggle('on', newOnly); $('kNew').classList.toggle('dim', !av);
+  $('newNote').textContent = av ? (newOnly ? '갱신 계약은 뺌' : '') : (NEWB < 0 ? '신규/갱신 구분 자료 없음' : t < NEWB ? `이 달은 신규/갱신 구분 자료가 없어 전체 계약으로 보여요 (${MONTHS[newMin()]}부터 신규만 가능)` : `${kind === 'rate' ? '전세가율은 최근 3개월 거래를 써서' : '3개월 합산은'} ${MONTHS[newMin()]}부터 신규만 가능`);
+}
+async function toggleNew() {
+  newOnly = !newOnly; DS = null;
+  if (newOnly) { try { await needRent(dongMode ? DONG : null); } catch (e) { newOnly = false; $('err').textContent = '전세 자료 오류: ' + e.message; return; } }
+  legend(); go();
 }
 function setMode(m) {
   if (m === 'ch' && kind !== 'sale') return;
@@ -1010,6 +1064,7 @@ $('base').addEventListener('change', e => { baseIdx = +e.target.value; if (t < b
 $('kSale').addEventListener('click', () => setKind('sale'));
 $('kRent').addEventListener('click', () => setKind('rent'));
 $('kRate').addEventListener('click', () => setKind('rate'));
+$('kNew').addEventListener('click', toggleNew);
 $('bLv').addEventListener('click', () => setMode('lv'));
 $('bCh').addEventListener('click', () => setMode('ch'));
 $('bSm').addEventListener('click', e => { smooth = !smooth; e.target.textContent = smooth ? '3개월 합산' : '월별'; e.target.classList.toggle('on', smooth); render(); });
@@ -1098,7 +1153,7 @@ boot().catch(e => { $('err').textContent = '시작 오류: ' + e.message; });
 
 // 검증·사진용: 화면이 쓰는 값 그대로
 window.__dbg = {
-  setT: i => { t = i; render(); }, setKind, kind: () => kind, rmeta: () => RMETA, rent: () => RENT, guSer, noRent, setMode: m => { setMode(m); return ensureChg().then(render); }, setSmooth: s => { smooth = s; $('bSm').textContent = s ? '3개월 합산' : '월별'; render(); },
+  setT: i => { t = i; render(); }, setKind, kind: () => kind, rmeta: () => RMETA, rent: () => RENTV, rate: () => RATEV, setNew: async on => { if (on !== newOnly) await toggleNew(); }, newState: () => ({ newOnly, NEWB, min: newMin(), avail: newAvail(t) }), guSer, noRent, setMode: m => { setMode(m); return ensureChg().then(render); }, setSmooth: s => { smooth = s; $('bSm').textContent = s ? '3개월 합산' : '월별'; render(); },
   setBase: i => { baseIdx = i; if (t < i) t = i; setupSliders(); return go(); }, ensureChg, go,
   openGu: (id, ease) => openGu(id, ease),
   openDong: i => { view = { lv: 'dong', di: i, ci: null }; cxFilter = ''; drawSheet(); },
