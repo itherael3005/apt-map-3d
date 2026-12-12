@@ -120,6 +120,38 @@
   #sres { position:fixed; left:8px; right:8px; display:none; overflow-y:auto; background:#12161cfa; border:1px solid #3a4352; border-radius:12px; z-index:9; padding:2px 10px 8px; -webkit-overflow-scrolling:touch; }
   #sres h4 { margin:10px 0 2px; font-size:12px; color:var(--ac); font-weight:700; }
   #sres .it small { white-space:normal; }
+  /* 대출 계산(전체 화면 겹창) */
+  #shLink button { flex:none; background:var(--ac); color:#1b1204; border:1px solid var(--ac); border-radius:10px; padding:5px 10px; font-size:12.5px; font-weight:800; white-space:nowrap; }
+  table.tr tr.pk { cursor:pointer; } table.tr tr.pk.sel td { background:#2a2417; } table.tr tr.pk.sel td.pr b { color:var(--ac); }
+  #loan { display:none; position:fixed; inset:0; z-index:30; background:var(--bg); flex-direction:column; padding-top:env(safe-area-inset-top); }
+  #loan.open { display:flex; }
+  #lnHead { flex:none; display:flex; align-items:center; gap:8px; padding:8px 14px; border-bottom:1px solid var(--ln); }
+  #lnHead b { flex:1; min-width:0; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #lnHead button { padding:5px 10px; font-size:12.5px; flex:none; }
+  #lnBody { flex:1; min-height:0; overflow-y:auto; padding:10px 14px calc(env(safe-area-inset-bottom) + 24px); -webkit-overflow-scrolling:touch; }
+  #loan .f { margin:10px 0 2px; font-size:12.5px; color:var(--mut); font-weight:600; }
+  #loan .f small { font-weight:400; color:#7d8794; font-size:11px; margin-left:4px; }
+  #loan .in { display:flex; align-items:center; gap:8px; }
+  #loan .in input { flex:1; min-width:0; background:#1b212a; color:var(--tx); border:1px solid #3a4352; border-radius:10px; padding:9px 10px; font-size:16px; font-family:inherit; }
+  #loan .in span { color:var(--mut); font-size:12.5px; flex:none; }
+  #loan .in em { font-style:normal; color:#c9cdd3; font-size:12px; flex:none; }
+  #loan .seg { display:flex; flex-wrap:wrap; gap:6px; }
+  #loan .seg button { padding:7px 11px; font-size:13px; }
+  #loan .hint { color:#7d8794; font-size:11px; line-height:1.4; margin-top:3px; word-break:keep-all; }
+  #lnRes { margin:8px 0 4px; background:#151a21; border:1px solid #2a313c; border-radius:12px; padding:12px; }
+  #lnRes .big { font-size:12.5px; color:var(--mut); } #lnRes .big b { display:block; font-size:26px; color:var(--tx); letter-spacing:-.5px; margin-top:2px; }
+  #lnRes .why { margin:4px 0 8px; color:var(--ac); font-size:13px; font-weight:700; word-break:keep-all; }
+  #lnRes table { width:100%; border-collapse:collapse; font-size:13px; }
+  #lnRes td { padding:6px 0; border-top:1px solid #222a34; vertical-align:top; }
+  #lnRes td:first-child { color:var(--mut); font-size:12px; padding-right:8px; word-break:keep-all; }
+  #lnRes td:last-child { text-align:right; font-weight:700; white-space:nowrap; }
+  #lnRes tr.hit td { color:var(--ac); } #lnRes tr.hit td:first-child { color:var(--ac); }
+  #lnRes small { display:block; color:var(--mut); font-weight:400; font-size:10.5px; white-space:normal; }
+  #lnRes tr.sm td { border-top:0; padding:0 0 7px; text-align:left; white-space:normal; color:#7d8794; font-size:10.5px; font-weight:400; line-height:1.4; }
+  #lnRes .no { color:#ff9a9a; font-size:15px; font-weight:800; margin:2px 0 6px; word-break:keep-all; }
+  #lnRes .note { margin-top:8px; }
+  #lnFoot { color:#7d8794; font-size:10.5px; line-height:1.45; margin-top:12px; word-break:keep-all; }
+  #lnFoot a { color:#8aa4c8; }
   @media (orientation:landscape) and (max-height:520px) {
     #panel { left:auto; width:min(46vw,420px); top:0; bottom:0; overflow-y:auto; border-top:0; border-left:1px solid var(--ln); padding-top:calc(env(safe-area-inset-top) + 6px); }
     #top { right:auto; width:calc(100% - min(46vw,420px)); }
@@ -170,7 +202,7 @@
   <div class="chips" id="regChips"><b>지역</b><button data-r="" class="on">서울+경기</button><button data-r="11">서울</button><button data-r="41">경기</button></div>
   <div id="srcline">자료: 국토교통부 아파트 매매·전월세 실거래가(공공데이터포털) · <a href="#" id="aboutBtn">안내·출처 보기</a></div>
   <div id="about" style="display:none"><div id="lownote">회색빛 = 수준은 그 달 거래 5건 미만, 변동률은 비교 짝 5개 미만(수치 불안정). 회색 = 거래 없음. 전세가율이 회색이고 '거래 적음'이면 같은 단지·면적의 전세·매매 짝이 구는 10개, 동은 5개 미만이라 값을 내지 않은 것입니다.</div>
-  <div id="src">전세 = 월세가 없는 전월세 계약(보증금 ÷ 전용면적의 중앙값, 월세가 낀 계약은 값에서 뺌). 전세가율 = 같은 단지·같은 면적(전용면적 차 1㎡ 이내)에서 전세와 매매가 모두 있는 짝마다 (전세 보증금 ÷ 매매가)를 구해, 구(동)별로 그 짝 비율들의 중앙값을 냅니다. 짝은 그 달 포함 최근 3개월 거래로 만들고, 짝이 구 10개·동 5개 미만이면 값을 내지 않습니다. '신규만'은 계약 구분이 '신규'인 전세만 쓰는 켬/끔(갱신 계약 제외)으로, 계약 구분이 신고되기 시작한 2021-06 계약부터 쓸 수 있고 그 안에도 구분이 비어 있는 계약은 빠집니다. 전월세 자료는 내려받은 달까지만 있어 그 이전 달은 '전세 자료 수집 중'으로 비어 있습니다. 최근 1~2개월은 신고 시차로 거래가 덜 들어와 있어 나중에 달라질 수 있습니다. 취소된 거래는 가격 계산에서 뺐습니다.
+  <div id="src">전세 = 월세가 없는 전월세 계약(보증금 ÷ 전용면적의 중앙값, 월세가 낀 계약은 값에서 뺌). 전세가율 = 같은 단지·같은 면적(전용면적 차 1㎡ 이내)에서 전세와 매매가 모두 있는 짝마다 (전세 보증금 ÷ 매매가)를 구해, 구(동)별로 그 짝 비율들의 중앙값을 냅니다. 짝은 그 달 포함 최근 3개월 거래로 만들고, 짝이 구 10개·동 5개 미만이면 값을 내지 않습니다. '신규만'은 계약 구분이 '신규'인 전세만 쓰는 켬/끔(갱신 계약 제외)으로, 계약 구분이 신고되기 시작한 2021-06 계약부터 쓸 수 있고 그 안에도 구분이 비어 있는 계약은 빠집니다. 전월세 자료는 내려받은 달까지만 있어 그 이전 달은 '전세 자료 수집 중'으로 비어 있습니다. 최근 1~2개월은 신고 시차로 거래가 덜 들어와 있어 나중에 달라질 수 있습니다. 취소된 거래는 가격 계산에서 뺐습니다. 대출 계산 = 추정(실제 한도는 은행 심사에서 달라짐), 2026-12-12 확인한 규제 기준, 출처: 금융위원회 보도자료·은행업감독규정.
   자료: 국토교통부 아파트 매매·전월세 실거래가(공공데이터포털), 행정구역 경계: 국토교통부 「법정구역정보」(디지털트윈국토 브이월드, 기준일 2026-12-09), 공공누리 제1유형·CC BY. 원자료를 단순화·좌표변환하여 사용함. 지도 엔진: MapLibre GL JS(BSD-3-Clause). 이 앱의 수치는 위 자료로 계산한 참고용이며 투자·거래 판단의 근거가 아닙니다. 집계 중앙값이라 개별 단지 시세와 다를 수 있습니다.</div></div>
 </div>
 
@@ -185,6 +217,8 @@
   <div id="shCtl"></div>
   <div id="shBody"><div id="shSub" class="dt"></div><div id="shMain"></div></div>
 </div>
+
+<div id="loan" role="dialog" aria-label="대출 계산"><div id="lnHead"><b id="lnTitle">대출 계산</b><button id="lnClose">닫기 ✕</button></div><div id="lnBody"></div></div>
 
 <script src="lib/maplibre-gl.js"></script>
 <script>
@@ -921,7 +955,7 @@ function drawSheet() {
     body.querySelectorAll('svg[data-chart]').forEach(wireChart);
   } else {
     $('shTitle').innerHTML = esc(C.n);
-    $('shLink').innerHTML = `<a id="nvLink" target="_blank" rel="noopener" href="${esc(naverUrl(C.n, D.u))}">네이버부동산에서 매물 보기 ↗</a><small>실거래 자료에는 현재 매물이 없어 네이버부동산으로 연결합니다</small>`;
+    $('shLink').innerHTML = `<button id="lnOpen" type="button">대출 계산</button><a id="nvLink" target="_blank" rel="noopener" href="${esc(naverUrl(C.n, D.u))}">네이버부동산에서 매물 보기 ↗</a><small>실거래 자료에는 현재 매물이 없어 네이버부동산으로 연결합니다</small>`;
     $('shLink').style.display = 'flex';
     if (!SIDX_ROWS.length) loadIdx().then(rows => { SIDX_ROWS = rows; const a = $('nvLink'); if (a && view.lv === 'cx') a.href = naverUrl(C.n, D.u); }).catch(() => {});
     $('shSub').innerHTML = `${esc(gu.name)} ${esc(D.u)} ${esc(C.j)}번지${C.by ? ' · ' + C.by + '년 준공' : ''} · 전체 ${C.tot}건(취소 ${C.ca}건 별도)`;
@@ -943,12 +977,17 @@ function drawSheet() {
       if (cx) pv = '<span class="dt">-</span>';
       else if (pY == null) pv = '<span class="dt">직전 없음</span>';
       else { const p = (price / pP - 1) * 100; pv = `<b class="${pcls(p)}">${pctS(p)}</b><small>${ymdS(pY)}</small><small>${fmtPrice(pP)}${pN > 1 ? ` (같은 날 ${pN}건 평균)` : ''}</small>`; }
-      h += `<tr class="${cx ? 'cx' : ''}"><td class="dd">${ymdS(ymd)}${cx ? '<br><span class="tag" style="margin:0">취소</span>' : ''}${dr ? '<br><span class="tag d" style="margin:0">직거래</span>' : ''}</td><td>${area}㎡</td><td>${fl == null ? '-' : fl}</td>
+      h += `<tr class="${cx ? 'cx' : 'pk'}${!cx && view.pick === x ? ' sel' : ''}" ${cx ? '' : `data-ri="${rowsT.indexOf(x)}"`}><td class="dd">${ymdS(ymd)}${cx ? '<br><span class="tag" style="margin:0">취소</span>' : ''}${dr ? '<br><span class="tag d" style="margin:0">직거래</span>' : ''}</td><td>${area}㎡</td><td>${fl == null ? '-' : fl}</td>
         <td class="p pr"><b>${fmtPrice(price)}</b></td><td class="p pv">${pv}</td></tr>`;
     }
-    h += `</table><div class="note">직전 거래 = 같은 면적대(전용면적 차이 1㎡ 이내로 묶음)에서 더 이른 날짜 중 가장 가까운 거래(취소 제외). 그날 거래가 여러 건이면 평균. 면적대가 다르면 비교하지 않습니다. 취소로 표시된 거래는 가격 계산에서 빠집니다.</div>`;
+    h += `</table><div class="note">거래 한 줄을 누르면 그 가격으로 '대출 계산'을 합니다(다시 누르면 해제, 안 누르면 최근 5건 중앙값). 직전 거래 = 같은 면적대(전용면적 차이 1㎡ 이내로 묶음)에서 더 이른 날짜 중 가장 가까운 거래(취소 제외). 그날 거래가 여러 건이면 평균. 면적대가 다르면 비교하지 않습니다. 취소로 표시된 거래는 가격 계산에서 빠집니다.</div>`;
     body.innerHTML = h;
-    body.querySelectorAll('[data-bk]').forEach(el => el.onclick = () => { view.bk = el.dataset.bk; drawSheet(); });
+    LNCTX = { code: gu.code, name: C.n, dong: D.u, rows: rowsT, area: cur ? cur.area : null, bk };
+    body.querySelectorAll('[data-bk]').forEach(el => el.onclick = () => { view.bk = el.dataset.bk; view.pick = null; drawSheet(); });
+    body.querySelectorAll('tr.pk').forEach(tr => tr.onclick = () => {
+      const x = rowsT[+tr.dataset.ri]; view.pick = view.pick === x ? null : x;
+      body.querySelectorAll('tr.pk').forEach(t2 => t2.classList.toggle('sel', rowsT[+t2.dataset.ri] === view.pick));
+    });
   }
 }
 function wireChart(svg) {
@@ -1147,6 +1186,147 @@ $('q').addEventListener('focus', () => { loadIdx().then(rows => { SIDX_ROWS = ro
 $('q').addEventListener('input', onQ);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if ($('sres').style.display === 'block') drawSearch($('q').value); });
 $('q').addEventListener('keydown', e => { if (e.key === 'Escape') { $('q').value = ''; drawSearch(''); $('q').blur(); } });
+
+// ===== 대출 계산: 규제 숫자 상수 표(숫자를 바꿀 때는 여기만 고친다) + 화면과 떼어 둔 순수 계산 함수 =====
+// LOAN-CORE-START
+// 기준일 2026-12-12 확인. 출처: 금융위원회 보도자료(2025-06-27, 2025-10-15, 2026-06-30, 2026-12-10)와 은행업감독규정.
+//   https://www.fsc.go.kr/no010101/84824  https://www.fsc.go.kr/no010101/85432  https://www.fsc.go.kr/no010101/87222  https://www.fsc.go.kr/no010101/88341
+//   https://www.fsc.go.kr/po040200/78432 (DSR 40%)  https://fsc.go.kr/po020201/85466 (서민·실수요자 60%)
+const LOAN_RULES = {
+  asOf: '2026-12-12',
+  stressUntil: '2026-12-31',   // 스트레스 금리 3.0%는 2026-12-31까지 값. 2027-01-01부터 값은 은행연합회가 12월 말 공지 -> 공지 뒤 stressPct와 이 날짜만 고칠 것
+  dsrPct: 40,                  // 은행 DSR 한도(%). 2금융권 50%는 쓰지 않음
+  stressPct: 3.0,              // 수도권·규제지역 주담대 스트레스 금리(%p), 3단계 100%
+  stressApply: { variable: 100, mixed: 80, fixed: 0 },   // 금리 유형별 적용비율(%). mixed = 고정 5년 이상 혼합형의 첫 구간(80%)으로 단순화(주기형은 실제 40~20%라 더 낮음, 경계는 확인 못 함)
+  ltvPct: {                    // buyer: none 무주택, first 생애최초, fair 서민·실수요자, dispose 1주택 처분 조건
+    reg: { none: 40, first: 70, fair: 60, dispose: 40 },
+    non: { none: 70, first: 70, fair: 70, dispose: 70 }
+  },
+  fair: { incomeMax: 9000 * 1e4, priceMax: 8e8 },   // 서민·실수요자 요건: 부부합산 연소득 9천만원 이하 + 집값 8억 이하 (+ 무주택 세대주)
+  caps: [                      // 수도권 주택구입 주담대 금액 한도(집값 구간별)
+    { upTo: 15e8, cap: 6e8, label: '집값 15억 이하' },
+    { upTo: 25e8, cap: 4e8, label: '집값 15억 초과~25억 이하' },
+    { upTo: Infinity, cap: 2e8, label: '집값 25억 초과' }
+  ],
+  maxYears: 30,                // 수도권 주담대 만기 상한
+  regSeoulPrefix: '11',        // 서울 25개 구 모두 규제지역
+  regGyeonggi: {               // 경기 규제지역(시군구 코드). 앞 12곳 2025-10-16, 뒤 3곳 2026-07-01(원문 재확인 못 함)
+    '41290': '과천시', '41210': '광명시', '41135': '성남시 분당구', '41131': '성남시 수정구', '41133': '성남시 중원구',
+    '41117': '수원시 영통구', '41111': '수원시 장안구', '41115': '수원시 팔달구', '41173': '안양시 동안구', '41465': '용인시 수지구',
+    '41430': '의왕시', '41450': '하남시',
+    '41597': '화성시 동탄구', '41463': '용인시 기흥구', '41310': '구리시'
+  },
+  regUnverified: ['41597', '41463', '41310']
+};
+function loanRegulated(code) { code = String(code); return code.startsWith(LOAN_RULES.regSeoulPrefix) || !!LOAN_RULES.regGyeonggi[code]; }
+function loanPmt(L, ratePct, years) {      // 원리금균등 월 상환액(원, 반올림 전)
+  const n = years * 12, i = ratePct / 100 / 12;
+  return i === 0 ? L / n : L * i / (1 - Math.pow(1 + i, -n));
+}
+function loanPv(pmt, ratePct, years) {    // 월 상환액으로 빌릴 수 있는 원금
+  const n = years * 12, i = ratePct / 100 / 12;
+  return i === 0 ? pmt * n : pmt * (1 - Math.pow(1 + i, -n)) / i;
+}
+const loanFloor = x => Math.floor(x / 10000) * 10000;   // 대출액은 만원 단위로 내림
+// p: { price, income, other: 원, rate: 연 %, years, rtype: variable|mixed|fixed, buyer: none|first|fair|dispose|multi, regulated: bool }
+function loanCalc(p) {
+  const R = LOAN_RULES;
+  if (!(p.price > 0) || !(p.income >= 0) || !(p.other >= 0) || !(p.rate >= 0 && p.rate <= 30)) return { ok: false, reason: 'input' };
+  if (p.buyer === 'multi') return { ok: false, reason: 'multi' };
+  const years = Math.min(p.years, R.maxYears), reg = !!p.regulated;
+  let ltv = R.ltvPct[reg ? 'reg' : 'non'][p.buyer], fairFail = false;
+  if (p.buyer === 'fair' && reg && !(p.income <= R.fair.incomeMax && p.price <= R.fair.priceMax)) { ltv = R.ltvPct.reg.none; fairFail = true; }
+  const capRow = R.caps.find(c => p.price <= c.upTo);
+  const limLtv = loanFloor(p.price * ltv / 100), limCap = capRow.cap;
+  const add = R.stressPct * R.stressApply[p.rtype] / 100, rs = p.rate + add;
+  const room = p.income * R.dsrPct / 100 - p.other;
+  const limDsr = room > 0 ? loanFloor(loanPv(room / 12, rs, years)) : 0;
+  const maxLoan = Math.min(limLtv, limCap, limDsr);
+  const binder = maxLoan === limLtv ? 'ltv' : maxLoan === limCap ? 'cap' : 'dsr';
+  const monthly = maxLoan > 0 ? Math.round(loanPmt(maxLoan, p.rate, years)) : 0;
+  return { ok: true, years, regulated: reg, ltvPct: ltv, fairFail, capLabel: capRow.label, limLtv, limCap, limDsr, room, stressAdd: add, rs, maxLoan, binder, monthly, own: p.price - maxLoan };
+}
+// LOAN-CORE-END
+
+// ----- 대출 계산 화면 -----
+const LN = { income: 7000, other: 0, rate: 4.0, years: 30, rtype: 'variable', buyer: 'none', regMode: 'auto', price: 0 };
+let LNCTX = null;     // 단지 화면이 그릴 때마다 갱신: { code, name, dong, rows, area, bk }
+const lnWon = w => w.toLocaleString('en-US') + '원';
+const lnMan = w => fmtPrice(Math.round(w / 10000));
+function lnDefaultPrice() {
+  const c = LNCTX, pk = view.pick;
+  if (pk) return { price: pk[3], label: `선택한 거래: ${ymdS(pk[0])} · ${pk[1]}㎡${pk[2] == null ? '' : ' · ' + pk[2] + '층'}` };
+  const r = c.rows.filter(x => !x[4]).slice(0, 5);
+  if (!r.length) return { price: 0, label: '최근 거래가 없습니다. 집값을 직접 넣으세요' };
+  const s = r.map(x => x[3]).sort((a, b) => a - b), m = s.length % 2 ? s[(s.length - 1) / 2] : Math.round((s[s.length / 2 - 1] + s[s.length / 2]) / 2);
+  return { price: m, label: `${c.bk === 'all' ? '전 평형' : c.area + '㎡'} 최근 거래 ${r.length}건의 중앙값` };
+}
+function lnSeg(k, items) { return `<div class="seg">` + items.map(([v, t]) => `<button type="button" data-k="${k}" data-v="${v}" class="${String(LN[k]) === String(v) ? 'on' : ''}">${t}</button>`).join('') + `</div>`; }
+function lnNum(v) { const n = parseFloat(String(v).replace(/,/g, '')); return isNaN(n) ? NaN : n; }
+function lnIsReg() { return LN.regMode === 'auto' ? loanRegulated(LNCTX.code) : LN.regMode === 'reg'; }
+function lnForm(label) {
+  const auto = loanRegulated(LNCTX.code), R = LOAN_RULES, unv = R.regUnverified.includes(String(LNCTX.code));
+  const rh = { variable: '스트레스 가산 100%를 얹어 소득 한도를 계산합니다.', mixed: `단순화: 고정기간 5년 이상인 혼합형 구간의 가산 80%를 씁니다. 주기형은 실제 비율(40~20%)이 더 낮고 구간 경계는 확인하지 못해, 한도를 낮게 잡는 쪽입니다. 고정 5년 미만이면 '변동'을 고르세요.`, fixed: '스트레스 가산 0%(전 기간 고정)로 소득 한도를 계산합니다.' }[LN.rtype];
+  return `<div class="f">집값 <small>${esc(label)}</small></div>
+    <div class="in"><input id="lnPrice" inputmode="numeric" value="${LN.price || ''}"><span>만원</span><em id="lnPriceTx"></em></div>
+    <div id="lnRes"></div>
+    <div class="f">연소득 <small>세전 · 예시값, 본인 소득으로</small></div>
+    <div class="in"><input id="lnInc" inputmode="numeric" value="${LN.income}"><span>만원</span></div>
+    <div class="f">다른 대출의 연 원리금 상환액 <small>없으면 0</small></div>
+    <div class="in"><input id="lnOth" inputmode="numeric" value="${LN.other}"><span>만원</span></div>
+    <div class="f">금리 (연 %) <small>예시값입니다. 은행 금리를 직접 넣으세요</small></div>
+    <div class="in"><input id="lnRate" inputmode="decimal" value="${LN.rate}"><span>%</span></div>
+    <div class="f">만기 <small>수도권은 최대 30년</small></div>${lnSeg('years', [[10, '10년'], [20, '20년'], [30, '30년']])}
+    <div class="f">금리 유형</div>${lnSeg('rtype', [['variable', '변동'], ['mixed', '혼합·주기형'], ['fixed', '전 기간 고정']])}
+    <div class="hint">${rh}</div>
+    <div class="f">구입 유형</div>${lnSeg('buyer', [['none', '무주택'], ['first', '생애최초'], ['fair', '서민·실수요자'], ['dispose', '1주택 처분 조건'], ['multi', '2주택 이상·기존 집 유지']])}
+    <div class="hint">${LN.buyer === 'fair' ? '서민·실수요자 = 부부 연소득 9천만원 이하 + 집값 8억 이하 + 무주택 세대주를 모두 충족할 때(규제지역 LTV 60%).' : LN.buyer === 'first' ? '생애최초는 6개월 안 전입 조건이 붙습니다.' : LN.buyer === 'dispose' ? '기존 집을 6개월 안에 파는 조건이면 무주택과 같게 봅니다.' : ''}</div>
+    <div class="f">규제지역 여부 <small>자동 판정(${R.asOf} 기준 목록), 다르면 바꾸기</small></div>
+    ${lnSeg('regMode', [['auto', `자동: ${auto ? '규제지역' : '비규제'}`], ['reg', '규제지역'], ['non', '비규제']])}
+    <div class="hint">${unv ? '이 지역은 2026-07-01에 추가된 것으로 조사됐지만 국토부 고시 원문은 확인하지 못했습니다. 다르면 바꿔 주세요.' : '서울 전체와 경기 일부(과천·광명·성남 3개 구·수원 3개 구·안양 동안·용인 수지·의왕·하남, 2026-07 추가 동탄·기흥·구리)가 규제지역입니다.'}</div>
+    <div id="lnFoot">추정입니다. 실제 한도는 은행 심사에서 달라집니다. ${R.asOf} 확인한 규제 기준 · 스트레스 금리 ${R.stressPct}%는 ${R.stressUntil}까지 값(2027년 값은 공지 뒤 바뀝니다). 소득 한도는 DSR ${R.dsrPct}%로 늘 계산하고(총대출 1억 이하 예외는 반영 안 함), 월 상환액은 입력한 실제 금리·원리금균등으로 계산합니다. 출처: 금융위원회 보도자료·은행업감독규정. 입력한 값은 이 기기 안에서만 쓰이고 어디로도 보내지 않습니다.</div>`;
+}
+function lnRender() {
+  const price = lnNum($('lnPrice').value), inc = lnNum($('lnInc').value), oth = $('lnOth').value.trim() === '' ? 0 : lnNum($('lnOth').value), rate = lnNum($('lnRate').value);
+  LN.price = isNaN(price) ? 0 : price; LN.income = isNaN(inc) ? '' : inc; LN.other = isNaN(oth) ? '' : oth; LN.rate = isNaN(rate) ? '' : rate;
+  $('lnPriceTx').textContent = price > 0 ? '= ' + fmtPrice(price) : '';
+  const c = loanCalc({ price: price * 1e4, income: inc * 1e4, other: oth * 1e4, rate, years: LN.years, rtype: LN.rtype, buyer: LN.buyer, regulated: lnIsReg() });
+  let h;
+  if (!c.ok && c.reason === 'multi') h = `<div class="no">대출 불가</div><div class="hint" style="font-size:12.5px;color:var(--tx)">2주택 이상이거나 기존 집을 처분하지 않고 한 채 더 사는 경우, 수도권·규제지역 주택구입 주담대는 받을 수 없습니다(LTV 0%).</div>`;
+  else if (!c.ok) h = `<div class="dt">집값·연소득·금리(0~30%)를 숫자로 넣어 주세요.</div>`;
+  else {
+    const why = c.maxLoan === 0 && c.binder === 'dsr' ? '소득(DSR) 때문에 대출이 안 나옵니다(다른 대출 상환액이 소득 한도를 넘음)' : c.binder === 'ltv' ? `LTV 한도 때문에 묶였습니다 (집값의 ${c.ltvPct}%)` : c.binder === 'cap' ? `금액 한도 ${lnMan(c.limCap)} 때문에 묶였습니다` : '소득(DSR) 때문에 묶였습니다';
+    const row = (k, a, b, sm) => `<tr class="${c.binder === k ? 'hit' : ''}"><td>${a}</td><td>${b}</td></tr>` + (sm ? `<tr class="sm"><td colspan="2">${sm}</td></tr>` : '');
+    h = `<div class="big">최대 대출액 (추정)<b>${lnMan(c.maxLoan)}</b></div><div class="why">${why}</div>
+      <table>${row('ltv', `LTV 한도 (${c.regulated ? '규제지역' : '비규제'} ${c.ltvPct}%)`, lnMan(c.limLtv), c.fairFail ? '서민·실수요자 요건(연소득 9천만원 이하·집값 8억 이하)에 안 맞아 무주택 40%로 계산' : '')}
+      ${row('cap', `금액 한도 (${c.capLabel})`, lnMan(c.limCap))}
+      ${row('dsr', '소득(DSR) 한도', lnMan(c.limDsr), `소득의 ${LOAN_RULES.dsrPct}% − 다른 대출 = 연 ${lnMan(Math.max(0, c.room))}<br>심사 금리 ${+c.rs.toFixed(2)}% (실제 ${rate}% + 스트레스 ${+c.stressAdd.toFixed(2)}%) · ${c.years}년`)}
+      <tr><td>월 상환액<br><small>금리 ${rate}% · ${c.years}년 · 원리금균등</small></td><td>${c.maxLoan > 0 ? lnWon(c.monthly) : '-'}</td></tr>
+      <tr><td>필요한 내 돈<br><small>집값 − 대출. 취득세·중개보수는 별도</small></td><td>${lnMan(c.own)}</td></tr></table>`;
+  }
+  $('lnRes').innerHTML = h;
+}
+function lnRenderForm() {
+  const b = $('lnBody'), st = b.scrollTop;
+  b.innerHTML = lnForm(LNCTX.label);
+  b.scrollTop = st; lnRender();
+}
+function lnOpen() {
+  if (!LNCTX) return;
+  const d = lnDefaultPrice(); LN.price = d.price; LNCTX.label = d.label;
+  $('lnTitle').textContent = `대출 계산 · ${LNCTX.name}`;
+  $('loan').classList.add('open');
+  lnRenderForm(); $('lnBody').scrollTop = 0;
+}
+function lnClose() { $('loan').classList.remove('open'); }
+$('lnClose').addEventListener('click', lnClose);
+$('lnBody').addEventListener('input', e => { if (e.target.tagName === 'INPUT') lnRender(); });
+$('lnBody').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const k = b.dataset.k; LN[k] = (k === 'years') ? +b.dataset.v : b.dataset.v;
+  lnRender(); lnRenderForm();
+});
+$('shLink').addEventListener('click', e => { if (e.target.closest('#lnOpen')) lnOpen(); });
 
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 boot().catch(e => { $('err').textContent = '시작 오류: ' + e.message; });
