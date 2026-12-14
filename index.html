@@ -198,6 +198,36 @@
   #lnRes .note { margin-top:8px; }
   #lnFoot { color:#7d8794; font-size:10.5px; line-height:1.45; margin-top:12px; word-break:keep-all; }
   #lnFoot a { color:#8aa4c8; }
+
+  /* 전세 들어가도 되나 */
+  #jeon { display:none; position:fixed; inset:0; z-index:30; background:var(--bg); flex-direction:column; padding-top:env(safe-area-inset-top); }
+  #jeon.open { display:flex; }
+  #jsHead { flex:none; display:flex; align-items:center; gap:8px; padding:8px 14px; border-bottom:1px solid var(--ln); }
+  #jsHead b { flex:1; min-width:0; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #jsHead button { min-height:44px; padding:5px 12px; font-size:13px; flex:none; }
+  #jsBody { flex:1; min-height:0; overflow-y:auto; padding:10px 14px calc(env(safe-area-inset-bottom) + 24px); -webkit-overflow-scrolling:touch; }
+  #jeon .f { margin:10px 0 4px; font-size:12.5px; color:var(--mut); font-weight:600; }
+  #jeon .in { display:flex; align-items:center; gap:8px; }
+  #jeon .in input { flex:1; min-width:0; min-height:44px; background:#1b212a; color:var(--tx); border:1px solid #3a4352; border-radius:10px; padding:9px 10px; font-size:16px; font-family:inherit; }
+  #jeon .in span { color:var(--mut); font-size:12.5px; flex:none; }
+  #jeon .in em { font-style:normal; color:#c9cdd3; font-size:12px; flex:none; }
+  #jeon .seg { display:flex; flex-wrap:wrap; gap:6px; }
+  #jeon .seg button { min-height:44px; padding:7px 12px; font-size:13px; }
+  #jsRes { margin:10px 0 4px; background:#151a21; border:1px solid #2a313c; border-radius:12px; padding:12px; }
+  #jsRes h4 { margin:0 0 4px; font-size:12.5px; color:var(--mut); font-weight:600; }
+  #jsRes .big { font-size:24px; font-weight:800; letter-spacing:-.5px; }
+  #jsRes .big.soft { font-size:16px; font-weight:600; color:#c9cdd3; }
+  #jsRes .say { margin:6px 0 2px; color:var(--ac); font-size:13px; font-weight:700; word-break:keep-all; line-height:1.45; }
+  #jsRes .few { margin:4px 0; color:#ffcf8a; font-size:13px; font-weight:700; word-break:keep-all; }
+  #jsRes .sep { border-top:1px solid #222a34; margin:12px 0 10px; }
+  #jsRes table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  #jsRes th { color:var(--mut); font-weight:500; text-align:left; font-size:11px; padding:3px 2px; border-bottom:1px solid var(--ln); }
+  #jsRes td { padding:5px 2px; border-bottom:1px solid #1f252e; }
+  #jsRes td.p, #jsRes th.p { text-align:right; }
+  #jsRes tr.me td { background:#2a2417; color:var(--ac); font-weight:800; }
+  #jsRes small { display:block; color:var(--mut); font-size:10.5px; line-height:1.4; }
+  #jsLimit { margin-top:12px; padding:10px 12px; border:1px solid #6b3a3a; border-radius:10px; color:#ffb4b4; font-size:12px; line-height:1.5; word-break:keep-all; }
+  #jsOpen { min-height:44px; }
   /* 12-14 화면 정리: 지도는 화면 전체, 위는 검색·얇은 범례 띠만, 아래는 접었다 펴는 패널 */
   #top { background:linear-gradient(#0e1116d9 0, #0e111600 100%); padding-bottom:4px; }
   #q { min-height:44px; } #budBtn { min-height:44px; }
@@ -316,6 +346,7 @@
 </div>
 
 <div id="bud" role="dialog" aria-label="내 예산으로 찾기"><div id="bdHead"><b>내 예산으로 살 수 있는 곳 찾기</b><button id="bdClose" type="button">닫기 ✕</button></div><div id="bdBody"></div></div>
+<div id="jeon" role="dialog" aria-label="전세 들어가도 되나"><div id="jsHead"><b id="jsTitle">전세 들어가도 되나</b><button id="jsClose">닫기 ✕</button></div><div id="jsBody"></div></div>
 <div id="loan" role="dialog" aria-label="대출 계산"><div id="lnHead"><b id="lnTitle">대출 계산</b><button id="lnClose">닫기 ✕</button></div><div id="lnBody"></div></div>
 
 <script src="lib/maplibre-gl.js"></script>
@@ -1060,7 +1091,7 @@ function drawSheet() {
     body.querySelectorAll('svg[data-chart]').forEach(wireChart);
   } else {
     $('shTitle').innerHTML = esc(C.n);
-    $('shLink').innerHTML = `<button id="lnOpen" type="button">대출 계산</button><a id="nvLink" target="_blank" rel="noopener" href="${esc(naverUrl(C.n, D.u))}">네이버부동산에서 매물 보기 ↗</a><small>실거래 자료에는 현재 매물이 없어 네이버부동산으로 연결합니다</small>`;
+    $('shLink').innerHTML = `<button id="lnOpen" type="button">대출 계산</button><button id="jsOpen" type="button">전세 들어가도 되나</button><a id="nvLink" target="_blank" rel="noopener" href="${esc(naverUrl(C.n, D.u))}">네이버부동산에서 매물 보기 ↗</a><small>실거래 자료에는 현재 매물이 없어 네이버부동산으로 연결합니다</small>`;
     $('shLink').style.display = 'flex';
     if (!SIDX_ROWS.length) loadIdx().then(rows => { SIDX_ROWS = rows; const a = $('nvLink'); if (a && view.lv === 'cx') a.href = naverUrl(C.n, D.u); }).catch(() => {});
     $('shSub').innerHTML = `${esc(gu.name)} ${esc(D.u)} ${esc(C.j)}번지${C.by ? ' · ' + C.by + '년 준공' : ''} · 전체 ${C.tot}건(취소 ${C.ca}건 별도)`;
@@ -1087,7 +1118,7 @@ function drawSheet() {
     }
     h += `</table><div class="note">거래 한 줄을 누르면 그 가격으로 '대출 계산'을 합니다(다시 누르면 해제, 안 누르면 최근 5건 중앙값). 직전 거래 = 같은 면적대(전용면적 차이 1㎡ 이내로 묶음)에서 더 이른 날짜 중 가장 가까운 거래(취소 제외). 그날 거래가 여러 건이면 평균. 면적대가 다르면 비교하지 않습니다. 취소로 표시된 거래는 가격 계산에서 빠집니다.</div>`;
     body.innerHTML = h;
-    LNCTX = { code: gu.code, name: C.n, dong: D.u, rows: rowsT, area: cur ? cur.area : null, bk };
+    LNCTX = { code: gu.code, name: C.n, dong: D.u, rows: rowsT, area: cur ? cur.area : null, bk, k: C.k, bands: C.bands };
     body.querySelectorAll('[data-bk]').forEach(el => el.onclick = () => { view.bk = el.dataset.bk; view.pick = null; drawSheet(); });
     body.querySelectorAll('tr.pk').forEach(tr => tr.onclick = () => {
       const x = rowsT[+tr.dataset.ri]; view.pick = view.pick === x ? null : x;
@@ -1496,7 +1527,7 @@ $('lnBody').addEventListener('click', e => {
   const k = b.dataset.k; LN[k] = (k === 'years') ? +b.dataset.v : b.dataset.v;
   lnRender(); lnRenderForm();
 });
-$('shLink').addEventListener('click', e => { if (e.target.closest('#lnOpen')) lnOpen(); });
+$('shLink').addEventListener('click', e => { if (e.target.closest('#lnOpen')) lnOpen(); else if (e.target.closest('#jsOpen')) jsOpen(); });
 
 // ===== 내 예산으로 찾기 (견본 2026-12-14): 자기 돈 + 대출 한도(위 LOAN_RULES) - 세금·중개보수 -> 살 수 있는 집값 -> 최근 1년 실거래가가 그 안에 드는 단지를 지도에 켠다 =====
 // BUD-CORE-START
@@ -1529,6 +1560,109 @@ function budMaxPrice(q, reg) {
 }
 const budAreaOk = (a, k) => k === 'all' || (k === 's' ? a <= 60 : k === 'm' ? a > 60 && a <= 85 : a > 85);
 // BUD-CORE-END
+
+// ===== 전세 들어가도 되나: 계산(JEONSE-CORE, 화면과 떼어 둔 순수 함수) + 화면 =====
+// JEONSE-CORE-START
+// 자료: data/jr/<구코드>.json 의 단지별 최근 1년 거래. 매매 [거래일, 전용㎡, 만원], 전세 [거래일, 전용㎡, 보증금(만원), 갱신여부].
+// 같은 평형 = 고른 면적과 전용면적 차이가 1.0㎡ 이내(기존 단지 화면의 '같은 면적대'와 같은 기준). 부동소수 오차를 막으려 1/100㎡ 정수로 비교한다.
+// 매매가 JS_MIN_SALE건 미만이면 비율을 굵게 단정하지 않는다. 구간 판정(70%·80% 같은 선)은 공식 출처를 확인하지 못해 두지 않았다.
+const JS_MIN_SALE = 3, JS_BAND_X100 = 100;
+const jsSame = (a, A) => Math.abs(Math.round(a * 100) - Math.round(A * 100)) <= JS_BAND_X100;
+function jsMedian(v) {
+  if (!v.length) return null;
+  const s = v.slice().sort((x, y) => x - y), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+function jsCalc(sales, rents, A, deposit) {   // deposit: 만원(없으면 null)
+  const S = sales.filter(x => jsSame(x[1], A)), R = rents.filter(x => jsSame(x[1], A));
+  const out = { saleN: S.length, rentN: R.length, saleMed: null, ratio: null, level: 'none', saleFrom: null, saleTo: null,
+    rentMin: null, rentMed: null, rentMax: null, rentFrom: null, rentTo: null, below: null, same: null, above: null };
+  if (S.length) {
+    out.saleMed = jsMedian(S.map(x => x[2]));
+    const d = S.map(x => x[0]); out.saleFrom = Math.min(...d); out.saleTo = Math.max(...d);
+    out.level = S.length < JS_MIN_SALE ? 'few' : 'ok';
+    if (deposit != null && deposit > 0) out.ratio = Math.round(deposit / out.saleMed * 1000) / 10;
+  }
+  if (R.length) {
+    const dv = R.map(x => x[2]);
+    const rd = R.map(x => x[0]); out.rentFrom = Math.min(...rd); out.rentTo = Math.max(...rd);
+    out.rentMin = Math.min(...dv); out.rentMax = Math.max(...dv); out.rentMed = jsMedian(dv);
+    if (deposit != null && deposit > 0) { out.below = dv.filter(x => x < deposit).length; out.same = dv.filter(x => x === deposit).length; out.above = dv.filter(x => x > deposit).length; }
+  }
+  return out;
+}
+// JEONSE-CORE-END
+
+const JS = { dep: '', bk: null }, JSDATA = {};
+const jsLoad = code => JSDATA[code] || (JSDATA[code] = fetch(`data/jr/${code}.json`).then(r => { if (!r.ok) throw new Error(code + ' ' + r.status); return r.json(); }).then(j => { JSDATA[code] = Promise.resolve(j); return j; }));
+let JSMETA = null;
+const jsMeta = () => JSMETA || (JSMETA = jget('data/jr/meta.json'));
+async function jsOpen() {
+  if (!LNCTX) return;
+  JS.bk = LNCTX.bk !== 'all' && LNCTX.bands && LNCTX.bands[LNCTX.bk] != null ? LNCTX.bk : null;
+  $('jsTitle').textContent = `전세 들어가도 되나 · ${LNCTX.name}`;
+  $('jeon').classList.add('open');
+  $('jsBody').innerHTML = '<div class="dt" style="padding:20px">불러오는 중…</div>';
+  try { const [d, m] = await Promise.all([jsLoad(LNCTX.code), jsMeta()]); JS.cx = d[LNCTX.k] || { s: [], r: [] }; JS.meta = m; }
+  catch (e) { $('jsBody').innerHTML = `<div class="dt" style="padding:20px">거래 자료를 불러오지 못했습니다(${esc(e.message)}). 인터넷 연결을 확인하고 다시 열어 주세요.</div>`; return; }
+  if (JS.bk == null) {   // 단지 화면에서 '전체 최근'이었으면 전세·매매 건수가 가장 많은 면적
+    const ks = Object.keys(LNCTX.bands || {});
+    let best = null, bn = -1;
+    for (const k of ks) { const A = LNCTX.bands[k], n = JS.cx.s.filter(x => jsSame(x[1], A)).length + JS.cx.r.filter(x => jsSame(x[1], A)).length; if (n > bn) { bn = n; best = k; } }
+    JS.bk = best;
+  }
+  jsForm(); $('jsBody').scrollTop = 0;
+}
+const jsDay = v => { const s = String(v); return s.slice(0, 4) + '.' + s.slice(4, 6) + '.' + s.slice(6, 8); };
+const jsMan = m => fmtPrice(Math.round(m));
+function jsForm() {
+  const ks = Object.keys(LNCTX.bands || {}).sort((a, b) => LNCTX.bands[a] - LNCTX.bands[b]);
+  const seg = ks.map(k => `<button type="button" data-jb="${k}" class="${k === JS.bk ? 'on' : ''}">${LNCTX.bands[k]}㎡</button>`).join('');
+  $('jsBody').innerHTML = `<div class="f">평형(전용면적)</div><div class="seg">${seg || '<span class="dt">최근 거래가 없습니다</span>'}</div>
+    <div class="f">내 보증금</div><div class="in"><input id="jsDep" inputmode="numeric" placeholder="예: 45000" value="${esc(JS.dep)}"><span>만원</span><em id="jsDepTx"></em></div>
+    <div id="jsRes"></div>
+    <div id="jsLimit">이 화면은 등기부(근저당)·집주인 세금 체납·선순위 보증금을 볼 수 없고 아파트 실거래만 봅니다. 숫자가 괜찮아 보여도 안전하다는 뜻이 아닙니다. 계약 전에 등기부등본과 집주인 납세증명서를 직접 확인하세요.</div>`;
+  jsRender();
+}
+function jsRender() {
+  const A = LNCTX.bands && LNCTX.bands[JS.bk]; if (A == null) { $('jsRes').innerHTML = '<div class="dt">이 단지는 최근 거래가 없어 비교할 수 없습니다.</div>'; return; }
+  const raw = String(JS.dep).replace(/,/g, '').trim(), dep = raw === '' ? null : Number(raw), ok = dep != null && isFinite(dep) && dep > 0;
+  $('jsDepTx').textContent = ok ? fmtPrice(Math.round(dep)) : '';
+  const r = jsCalc(JS.cx.s, JS.cx.r, A, ok ? dep : null), M = JS.meta, per = `${jsDay(M.from)}~${jsDay(M.asof)}`;
+  let h = `<h4>① 같은 단지·${A}㎡ 최근 매매가 대비</h4>`;
+  if (r.saleN === 0) h += `<div class="few">최근 1년(${per}) 이 평형 매매 거래가 없어 비율을 낼 수 없습니다.</div>`;
+  else {
+    h += `<div class="dt">최근 1년(${per}) 매매 ${r.saleN}건 · 중앙값 ${jsMan(r.saleMed)} · 거래일 ${jsDay(r.saleFrom)}~${jsDay(r.saleTo)}</div>`;
+    if (r.level === 'few') h += `<div class="few">거래가 ${r.saleN}건뿐이라 비교가 어렵습니다.</div>`;
+    if (r.ratio == null) h += '<div class="dt" style="margin-top:6px">내 보증금을 넣으면 매매가 대비 비율이 나옵니다.</div>';
+    else {
+      h += `<div class="big${r.level === 'few' ? ' soft' : ''}">${r.level === 'few' ? '참고: ' : ''}매매가의 ${r.ratio}%</div>`;
+      h += `<div class="say">보증금 ${jsMan(dep)}은 최근 1년 매매 중앙값 ${jsMan(r.saleMed)}의 ${r.ratio}%입니다.${r.ratio > 100 ? ' 보증금이 매매가보다 높습니다.' : ''} 이 비율이 높을수록 집값이 내릴 때 보증금을 다 못 돌려받을 위험이 커집니다.</div>`;
+      h += '<small>위험하다·안전하다를 가르는 기준선은 공식 출처를 확인하지 못해 두지 않았습니다. 비율만 보여 드립니다.</small>';
+    }
+  }
+  h += `<div class="sep"></div><h4>② 같은 단지·${A}㎡ 최근 전세 거래</h4>`;
+  if (r.rentN === 0) h += `<div class="few">최근 1년(${per}) 이 평형 전세 거래가 없습니다. 비교할 거래가 없어 내 보증금이 어느 수준인지 알 수 없습니다.</div>`;
+  else {
+    h += `<div class="dt">최근 1년 전세 ${r.rentN}건(거래일 ${jsDay(r.rentFrom)}~${jsDay(r.rentTo)}) · 낮은 ${jsMan(r.rentMin)} · 중앙값 ${jsMan(r.rentMed)} · 높은 ${jsMan(r.rentMax)}</div>`;
+    if (ok) h += `<div class="say">내 보증금 ${jsMan(dep)}보다 낮은 거래 ${r.below}건${r.same ? ', 같은 거래 ' + r.same + '건' : ''}, 높은 거래 ${r.above}건입니다.</div>`;
+    const rows = JS.cx.r.filter(x => jsSame(x[1], A));
+    const shown = rows.slice(0, 15);
+    h += '<table><tr><th>계약일</th><th>전용</th><th class="p">보증금</th><th>구분</th></tr>';
+    let placed = !ok;
+    for (const x of shown) {
+      if (!placed && dep >= x[2]) { h += `<tr class="me"><td colspan="2">내 보증금</td><td class="p">${jsMan(dep)}</td><td></td></tr>`; placed = true; }
+      h += `<tr><td>${jsDay(x[0])}</td><td>${x[1]}㎡</td><td class="p">${jsMan(x[2])}</td><td>${x[3] ? '갱신' : '신규'}</td></tr>`;
+    }
+    if (!placed) h += `<tr class="me"><td colspan="2">내 보증금</td><td class="p">${jsMan(dep)}</td><td></td></tr>`;
+    h += `</table><small>${rows.length > shown.length ? `최근 ${shown.length}건만 표에 보입니다(보증금 순서가 아니라 날짜순, 내 보증금 줄은 이 ${shown.length}건 안에서의 위치). 건수·낮은·높은은 ${rows.length}건 전체 기준입니다.` : '날짜순입니다. 내 보증금 줄은 이 거래들 안에서의 위치입니다.'}</small>`;
+  }
+  $('jsRes').innerHTML = h;
+}
+function jsClose() { $('jeon').classList.remove('open'); }
+$('jsClose').addEventListener('click', jsClose);
+$('jsBody').addEventListener('input', e => { if (e.target.id === 'jsDep') { JS.dep = e.target.value; jsRender(); } });
+$('jsBody').addEventListener('click', e => { const b = e.target.closest('button[data-jb]'); if (!b) return; JS.bk = b.dataset.jb; jsForm(); });
 
 let BUDX = null, BUD = null;
 const BQ = { cash: 30000, income: 7000, other: 0, rate: 4.0, years: 30, rtype: 'variable', fixYears: 5, buyer: 'none', area: 'all', region: '', costs: 1, recent: '12' };
