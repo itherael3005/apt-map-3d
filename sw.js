@@ -1,7 +1,7 @@
 // 오프라인 서비스 워커: 한 번 열면 화면·라이브러리·자료를 기기에 저장하고, 이후 인터넷 없이도 돈다.
 // 규제 값 파일(data/rules.json)만 네트워크 우선: 규제가 바뀌어 파일을 고쳐 올리면 다음에 앱을 열 때 바로 반영된다(오프라인이면 저장해 둔 것).
 // 나머지(index.html·budget.json 포함)는 저장본 우선이라 바뀐 것을 내보낼 때는 아래 V를 올린다.
-const V = 'apt3d-v11';
+const V = 'apt3d-v12';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css',
   'data/meta.json', 'data/sgg.json', 'data/sgg.geojson', 'data/rules.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
