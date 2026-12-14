@@ -120,6 +120,55 @@
   #sres { position:fixed; left:8px; right:8px; display:none; overflow-y:auto; background:#12161cfa; border:1px solid #3a4352; border-radius:12px; z-index:9; padding:2px 10px 8px; -webkit-overflow-scrolling:touch; }
   #sres h4 { margin:10px 0 2px; font-size:12px; color:var(--ac); font-weight:700; }
   #sres .it small { white-space:normal; }
+  /* 내 예산으로 찾기(견본 12-14) */
+  #sbox { display:flex; gap:6px; }
+  #sbox #q { flex:1; min-width:0; }
+  #budBtn { flex:none; background:var(--ac); color:#1b1204; border-color:var(--ac); padding:0 12px; font-size:14px; font-weight:800; border-radius:10px; }
+  #budBar { display:none; pointer-events:auto; background:#16241bf2; border:1px solid #3f6b4a; border-radius:10px; padding:6px 9px; margin-top:2px; }
+  body.bud #budBar { display:block; }
+  body.bud #top h1, body.bud #top .sub, body.bud #date, body.bud #asof, body.bud #ctl { display:none; }
+  #budBar .bt { font-size:12px; line-height:1.4; word-break:keep-all; } #budBar .bt b { color:#bfe8a6; }
+  #budBar .bb { display:flex; align-items:center; gap:6px; margin-top:4px; }
+  #budBar .bb button { padding:3px 10px; font-size:12px; flex:none; }
+  #budLeg { flex:1; min-width:0; display:flex; align-items:center; gap:3px; font-size:10px; color:var(--mut); flex-wrap:wrap; }
+  #budLeg i { display:inline-block; width:12px; height:9px; border-radius:2px; margin-left:3px; }
+  #bud { display:none; position:fixed; inset:0; z-index:31; background:var(--bg); flex-direction:column; padding-top:env(safe-area-inset-top); }
+  #bud.open { display:flex; }
+  #bdHead { flex:none; display:flex; align-items:center; gap:8px; padding:8px 14px; border-bottom:1px solid var(--ln); }
+  #bdHead b { flex:1; min-width:0; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #bdHead button { padding:5px 10px; font-size:12.5px; flex:none; }
+  #bdBody { flex:1; min-height:0; overflow-y:auto; padding:10px 14px calc(env(safe-area-inset-bottom) + 24px); -webkit-overflow-scrolling:touch; }
+  #bud .f { margin:10px 0 2px; font-size:12.5px; color:var(--mut); font-weight:600; }
+  #bud .f small { font-weight:400; color:#7d8794; font-size:11px; margin-left:4px; }
+  #bud .in { display:flex; align-items:center; gap:8px; }
+  #bud .in input { flex:1; min-width:0; background:#1b212a; color:var(--tx); border:1px solid #3a4352; border-radius:10px; padding:9px 10px; font-size:16px; font-family:inherit; }
+  #bud .in span { color:var(--mut); font-size:12.5px; flex:none; }
+  #bud .in em { font-style:normal; color:#c9cdd3; font-size:12px; flex:none; }
+  #bud .seg { display:flex; flex-wrap:wrap; gap:6px; }
+  #bud .seg button { padding:7px 11px; font-size:13px; }
+  #bud .hint { color:#7d8794; font-size:11px; line-height:1.4; margin-top:3px; word-break:keep-all; }
+  #bdRes { margin:4px 0 4px; background:#151a21; border:1px solid #2a313c; border-radius:12px; padding:12px; }
+  #bdRes .cap { font-size:12.5px; color:var(--mut); }
+  #bdRes table { width:100%; border-collapse:collapse; font-size:13px; margin-top:4px; }
+  #bdRes td { padding:7px 0; border-top:1px solid #222a34; vertical-align:top; }
+  #bdRes td:first-child { color:var(--mut); font-size:12px; padding-right:8px; word-break:keep-all; }
+  #bdRes td:last-child { text-align:right; white-space:nowrap; }
+  #bdRes td:last-child b { font-size:19px; letter-spacing:-.3px; display:block; }
+  #bdRes small { display:block; color:var(--mut); font-weight:400; font-size:10.5px; white-space:normal; line-height:1.35; }
+  #bdRes .cnt { margin-top:8px; padding-top:8px; border-top:1px solid #2a313c; font-size:13.5px; word-break:keep-all; }
+  #bdRes .cnt b { color:#bfe8a6; font-size:17px; }
+  #bdRes .no { color:#ff9a9a; font-weight:700; }
+  #bdGo { width:100%; margin-top:8px; background:#3f8a4f; border-color:#3f8a4f; color:#fff; font-size:15px; padding:10px; }
+  #bdHow { margin-top:14px; background:#12161c; border:1px solid #232a34; border-radius:10px; padding:9px 11px; color:#a9b2bf; font-size:11.5px; line-height:1.5; word-break:keep-all; }
+  #bdHow b { color:var(--tx); } #bdHow ol { margin:4px 0 0; padding-left:18px; } #bdHow li { margin:2px 0; }
+  .stale { background:#3a1f1f; border:1px solid #a14a4a; color:#ffb4b4; border-radius:9px; padding:7px 10px; margin:0 0 8px; font-size:12.5px; font-weight:700; line-height:1.4; word-break:keep-all; }
+  .stale small { display:block; font-weight:400; font-size:11px; color:#e4b0b0; margin-top:1px; }
+  #budStale .stale { margin-bottom:5px; }
+  #bdFoot { color:#7d8794; font-size:10.5px; line-height:1.45; margin-top:10px; word-break:keep-all; }
+  .bdl .r small.g { color:#9fd18a; }
+  body.bud #shAct { display:none !important; }
+  body.bud #sheet.full { height:calc(100% - 150px - env(safe-area-inset-top)); }
+  #bdRes td:first-child { width:42%; }
   /* 대출 계산(전체 화면 겹창) */
   #shLink button { flex:none; background:var(--ac); color:#1b1204; border:1px solid var(--ac); border-radius:10px; padding:5px 10px; font-size:12.5px; font-weight:800; white-space:nowrap; }
   table.tr tr.pk { cursor:pointer; } table.tr tr.pk.sel td { background:#2a2417; } table.tr tr.pk.sel td.pr b { color:var(--ac); }
@@ -168,7 +217,8 @@
 <body>
 <div id="map"></div>
 <div id="top">
-  <div id="sbox"><input id="q" type="search" autocomplete="off" placeholder="단지·동·구 이름 검색 (예: 래미안, 역삼, 분당)"></div>
+  <div id="sbox"><input id="q" type="search" autocomplete="off" placeholder="단지·동·구 이름 검색"><button id="budBtn" type="button">내 예산</button></div>
+  <div id="budBar"><div id="budStale"></div><div class="bt" id="budBt"></div><div class="bb"><span id="budLeg"></span><button id="budEdit" type="button">고치기</button><button id="budOff" type="button">끄기</button></div></div>
   <h1>서울·경기 아파트 실거래가 3D 지도</h1>
   <div class="sub">높이·색 = ㎡당 실거래가 중앙값(수준) 또는 기준월 대비 변동률. 구를 누르면 동·단지·거래 목록</div>
   <div id="date">-<small id="datesub"></small></div>
@@ -218,6 +268,7 @@
   <div id="shBody"><div id="shSub" class="dt"></div><div id="shMain"></div></div>
 </div>
 
+<div id="bud" role="dialog" aria-label="내 예산으로 찾기"><div id="bdHead"><b>내 예산으로 살 수 있는 곳 찾기</b><button id="bdClose" type="button">닫기 ✕</button></div><div id="bdBody"></div></div>
 <div id="loan" role="dialog" aria-label="대출 계산"><div id="lnHead"><b id="lnTitle">대출 계산</b><button id="lnClose">닫기 ✕</button></div><div id="lnBody"></div></div>
 
 <script src="lib/maplibre-gl.js"></script>
@@ -380,7 +431,9 @@ function render() {
   updateNewRow();
   if (dongMode) renderDong();
   else for (const f of GEO.features) {
-    const id = f.properties.id, r = calc(id, t);
+    const id = f.properties.id;
+    if (BUD) { map.setFeatureState({ source: 'sgg', id }, budGuState(id)); continue; }
+    const r = calc(id, t);
     let st;
     if (!r) st = { h: H0, c: NODATA, low: 0 };
     else st = { h: heightOf(r), c: r.low ? mix(colorOf(r), NODATA, 0.6) : colorOf(r), low: r.low ? 1 : 0 };
@@ -403,6 +456,7 @@ function legend() {
   else { const th = dsOn ? DS.th : TH_CH; sp[0].textContent = `${nf(th[0])}% 이하`; sp[1].textContent = '0' + sc; sp[2].textContent = `+${nf(th[th.length - 1])}% 이상`; }
 }
 function infoHtml(id, i) {
+  if (BUD) return budInfo(id);
   const f = GEO.features.find(x => x.properties.id === id), r = calc(id, i);
   let h = `<span class="nm">${esc(f.properties.name)}</span>`;
   if (noRent(i)) return h + `<span class="pc" style="color:#8e98a6">전세 자료 수집 중</span><div class="dt">${MONTHS[i]}은 전월세 자료가 아직 다 모이지 않았습니다.</div>`;
@@ -434,7 +488,7 @@ const isLand = () => matchMedia('(orientation:landscape) and (max-height:520px)'
 function pads() {
   const open = $('sheet').classList.contains('open');
   if (isLand()) return { top: 60, bottom: 10, left: 0, right: open ? $('sheet').offsetWidth : $('panel').offsetWidth };
-  if (open) return { top: 120, bottom: (sheetState === 'full' ? Math.round(innerHeight * 0.46) : $('sheet').offsetHeight) + 8, left: 0, right: 0 };
+  if (open) return { top: BUD ? 165 : 120, bottom: (sheetState === 'full' ? Math.round(innerHeight * 0.46) : $('sheet').offsetHeight) + 8, left: 0, right: 0 };
   return { top: 150, bottom: $('panel').offsetHeight + 6, left: 0, right: 0 };
 }
 function fitPad() { if (!map) return; if (dongMode && DONG && !userMoved) fitGu(300); else map.easeTo({ padding: pads(), duration: 0 }); }
@@ -554,6 +608,7 @@ function dsFor() {
   return DS;
 }
 function renderDong() {
+  if (BUD) return budRenderDong();
   const prev = DS && DS.key; dsFor(); if (DS.key !== prev) legend();
   const cols = mode === 'lv' ? COL_LV : COL_CH;
   for (const P of DONG.list) {
@@ -592,6 +647,7 @@ function makeLabels() {   // 동 이름표: 기둥 꼭대기 근처에 HTML로 �
   updateLabels();
 }
 function updateLabels() {
+  if (BUD) return budLabels();
   if (!LBL.length || !DS) return;
   const mpp = 78271.5 * Math.cos(map.getCenter().lat * Math.PI / 180) / Math.pow(2, map.getZoom()), sp = Math.sin(map.getPitch() * Math.PI / 180);
   for (const l of LBL) {
@@ -894,6 +950,7 @@ function drawSheet() {
   if (!detail) return;
   drawActions();
   if (view.lv === 'cmp' && cmp && detailB) return drawCmp();
+  if (BUD && (view.lv === 'gu' || view.lv === 'dong')) return drawBud();
   const gu = detail, r = calc(gu.code, t);
   if (view.lv !== 'gu' && sheetState === 'peek') setSheetState('mid');
   const crumbs = ['지도', gu.name];
@@ -1189,35 +1246,50 @@ $('q').addEventListener('keydown', e => { if (e.key === 'Escape') { $('q').value
 
 // ===== 대출 계산: 규제 숫자 상수 표(숫자를 바꿀 때는 여기만 고친다) + 화면과 떼어 둔 순수 계산 함수 =====
 // LOAN-CORE-START
-// 기준일 2026-12-12 확인. 출처: 금융위원회 보도자료(2025-06-27, 2025-10-15, 2026-06-30, 2026-12-10)와 은행업감독규정.
-//   https://www.fsc.go.kr/no010101/84824  https://www.fsc.go.kr/no010101/85432  https://www.fsc.go.kr/no010101/87222  https://www.fsc.go.kr/no010101/88341
-//   https://www.fsc.go.kr/po040200/78432 (DSR 40%)  https://fsc.go.kr/po020201/85466 (서민·실수요자 60%)
-const LOAN_RULES = {
-  asOf: '2026-12-12',
-  stressUntil: '2026-12-31',   // 스트레스 금리 3.0%는 2026-12-31까지 값. 2027-01-01부터 값은 은행연합회가 12월 말 공지 -> 공지 뒤 stressPct와 이 날짜만 고칠 것
-  dsrPct: 40,                  // 은행 DSR 한도(%). 2금융권 50%는 쓰지 않음
-  stressPct: 3.0,              // 수도권·규제지역 주담대 스트레스 금리(%p), 3단계 100%
-  stressApply: { variable: 100, mixed: 80, fixed: 0 },   // 금리 유형별 적용비율(%). mixed = 고정 5년 이상 혼합형의 첫 구간(80%)으로 단순화(주기형은 실제 40~20%라 더 낮음, 경계는 확인 못 함)
-  ltvPct: {                    // buyer: none 무주택, first 생애최초, fair 서민·실수요자, dispose 1주택 처분 조건
-    reg: { none: 40, first: 70, fair: 60, dispose: 40 },
-    non: { none: 70, first: 70, fair: 70, dispose: 70 }
-  },
-  fair: { incomeMax: 9000 * 1e4, priceMax: 8e8 },   // 서민·실수요자 요건: 부부합산 연소득 9천만원 이하 + 집값 8억 이하 (+ 무주택 세대주)
-  caps: [                      // 수도권 주택구입 주담대 금액 한도(집값 구간별)
-    { upTo: 15e8, cap: 6e8, label: '집값 15억 이하' },
-    { upTo: 25e8, cap: 4e8, label: '집값 15억 초과~25억 이하' },
-    { upTo: Infinity, cap: 2e8, label: '집값 25억 초과' }
-  ],
-  maxYears: 30,                // 수도권 주담대 만기 상한
-  regSeoulPrefix: '11',        // 서울 25개 구 모두 규제지역
-  regGyeonggi: {               // 경기 규제지역(시군구 코드). 앞 12곳 2025-10-16, 뒤 3곳 2026-07-01(원문 재확인 못 함)
-    '41290': '과천시', '41210': '광명시', '41135': '성남시 분당구', '41131': '성남시 수정구', '41133': '성남시 중원구',
-    '41117': '수원시 영통구', '41111': '수원시 장안구', '41115': '수원시 팔달구', '41173': '안양시 동안구', '41465': '용인시 수지구',
-    '41430': '의왕시', '41450': '하남시',
-    '41597': '화성시 동탄구', '41463': '용인시 기흥구', '41310': '구리시'
-  },
-  regUnverified: ['41597', '41463', '41310']
-};
+// 규제·세금 숫자는 코드에 없다. data/rules.json 한 파일에서 읽는다(항목마다 값·시행일·출처 주소·마지막 확인일, 파일 전체의 기준일·유효기한).
+// 숫자를 바꿀 때는 rules.json만 고친다. 순수 계산이라 node에서도 같은 코드를 setRules(JSON)로 불러 손계산과 대조한다.
+let RULES_RAW = null, LOAN_RULES = null, COST_RULES = null;
+const rInf = x => x === null || x === undefined ? Infinity : x;
+function setRules(j) {
+  const I = j.items, v = k => I[k].v;
+  RULES_RAW = j;
+  LOAN_RULES = {
+    asOf: j.asOf, validUntil: j.validUntil, stressUntil: j.validUntil,
+    dsrPct: v('dsr').pct,
+    stressPct: v('stress').pct,
+    stressApply: { variable: v('stress').basePct, fixed: v('fixedAll').pct, mixed: v('mixed'), cycle: v('cycle') },
+    ltvPct: {                    // buyer: none 무주택, first 생애최초, fair 서민·실수요자, dispose 1주택 처분 조건
+      reg: { none: v('ltvReg').none, first: v('ltvFirst').reg, fair: v('ltvFair').reg, dispose: v('ltvReg').dispose },
+      non: { none: v('ltvNon').pct, first: v('ltvFirst').non, fair: v('ltvNon').pct, dispose: v('ltvNon').pct }
+    },
+    fair: { incomeMax: v('ltvFair').incomeMax, priceMax: v('ltvFair').priceMax },
+    caps: v('caps').rows.map(r => ({ upTo: rInf(r.upTo), cap: r.cap, label: r.label })),
+    maxYears: v('maxYears').years,
+    regSeoulPrefix: v('regions').seoulPrefix,
+    regGyeonggi: v('regions').gyeonggi,
+    regUnverified: []            // 2026-12-14 국토부 공고 원문(제2026-882·883호)으로 확정 -> 확인 못 한 지역 없음
+  };
+  const q = v('acq'), e = v('edu'), r = v('rural'), f = v('firstCut');
+  COST_RULES = {
+    asOf: j.asOf,
+    acqLow: q.lowMax, acqHigh: q.highMax, acqLowPct: q.lowPct, acqHighPct: q.highPct, acqMid: q.mid,
+    eduOfAcq: e.ofAcqPct,
+    ruralAreaOver: r.areaOver, ruralPct: r.pct,
+    firstCut: f.cut, firstPriceMax: f.priceMax,
+    brokerage: v('brokerage').tiers.map(t => ({ lt: rInf(t.lt), pct: t.pct, cap: t.cap || 0 }))
+  };
+}
+// 금리 유형별 스트레스 금리 적용비율(%). 혼합형=고정 기간, 주기형=변동 주기(년). 비율 = 그 기간 ÷ 만기. 5년 미만이면 100%.
+// 구간 비교는 곱셈으로(소수 나눗셈 오차 없이): 비율이 lt% '미만'이면 그 구간, 경계값(30·50·70%)은 다음 구간.
+function stressApplyPct(rtype, fix, years) {
+  const A = LOAN_RULES.stressApply;
+  if (rtype === 'variable' || rtype === 'fixed') return A[rtype];
+  const t = A[rtype];
+  if (!t || !(fix > 0) || !(years > 0)) return NaN;
+  if (fix < t.minYears) return t.belowMinPct;
+  for (const [lt, pct] of t.tiers) if (lt === null || fix * 100 < lt * years) return pct;
+  return NaN;
+}
 function loanRegulated(code) { code = String(code); return code.startsWith(LOAN_RULES.regSeoulPrefix) || !!LOAN_RULES.regGyeonggi[code]; }
 function loanPmt(L, ratePct, years) {      // 원리금균등 월 상환액(원, 반올림 전)
   const n = years * 12, i = ratePct / 100 / 12;
@@ -1228,7 +1300,7 @@ function loanPv(pmt, ratePct, years) {    // 월 상환액으로 빌릴 수 있�
   return i === 0 ? pmt * n : pmt * (1 - Math.pow(1 + i, -n)) / i;
 }
 const loanFloor = x => Math.floor(x / 10000) * 10000;   // 대출액은 만원 단위로 내림
-// p: { price, income, other: 원, rate: 연 %, years, rtype: variable|mixed|fixed, buyer: none|first|fair|dispose|multi, regulated: bool }
+// p: { price, income, other: 원, rate: 연 %, years, rtype: variable|mixed|cycle|fixed, fixYears(혼합형 고정 기간·주기형 변동 주기, 년), buyer: none|first|fair|dispose|multi, regulated: bool }
 function loanCalc(p) {
   const R = LOAN_RULES;
   if (!(p.price > 0) || !(p.income >= 0) || !(p.other >= 0) || !(p.rate >= 0 && p.rate <= 30)) return { ok: false, reason: 'input' };
@@ -1238,18 +1310,37 @@ function loanCalc(p) {
   if (p.buyer === 'fair' && reg && !(p.income <= R.fair.incomeMax && p.price <= R.fair.priceMax)) { ltv = R.ltvPct.reg.none; fairFail = true; }
   const capRow = R.caps.find(c => p.price <= c.upTo);
   const limLtv = loanFloor(p.price * ltv / 100), limCap = capRow.cap;
-  const add = R.stressPct * R.stressApply[p.rtype] / 100, rs = p.rate + add;
+  const ap = stressApplyPct(p.rtype, p.fixYears, years);
+  if (isNaN(ap)) return { ok: false, reason: 'input' };
+  const add = R.stressPct * ap / 100, rs = p.rate + add;
   const room = p.income * R.dsrPct / 100 - p.other;
   const limDsr = room > 0 ? loanFloor(loanPv(room / 12, rs, years)) : 0;
   const maxLoan = Math.min(limLtv, limCap, limDsr);
   const binder = maxLoan === limLtv ? 'ltv' : maxLoan === limCap ? 'cap' : 'dsr';
   const monthly = maxLoan > 0 ? Math.round(loanPmt(maxLoan, p.rate, years)) : 0;
-  return { ok: true, years, regulated: reg, ltvPct: ltv, fairFail, capLabel: capRow.label, limLtv, limCap, limDsr, room, stressAdd: add, rs, maxLoan, binder, monthly, own: p.price - maxLoan };
+  return { ok: true, years, regulated: reg, ltvPct: ltv, fairFail, capLabel: capRow.label, limLtv, limCap, limDsr, room, stressAdd: add, stressAp: ap, rs, maxLoan, binder, monthly, own: p.price - maxLoan };
 }
 // LOAN-CORE-END
 
 // ----- 대출 계산 화면 -----
-const LN = { income: 7000, other: 0, rate: 4.0, years: 30, rtype: 'variable', buyer: 'none', regMode: 'auto', price: 0 };
+const LN = { income: 7000, other: 0, rate: 4.0, years: 30, rtype: 'variable', fixYears: 5, buyer: 'none', regMode: 'auto', price: 0 };
+// ----- 규제 값 파일(rules.json) 읽기, 금리 유형 입력, 확인 지연 띠: 대출 계산 창과 내 예산이 같이 쓴다 -----
+let RULESP = null;
+const loadRules = () => RULESP || (RULESP = jget('data/rules.json').then(j => { setRules(j); return j; }).catch(e => { RULESP = null; throw e; }));
+const todayIso = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+// 오늘이 규칙 파일의 유효기한을 넘었으면 결과 위에 띠
+const staleBand = () => (LOAN_RULES && todayIso() > LOAN_RULES.validUntil) ? `<div class="stale">대출 규제 값 확인이 밀렸습니다(기준 ${LOAN_RULES.asOf})<small>아래 한도·금액은 실제와 다를 수 있습니다.</small></div>` : '';
+const RT_ITEMS = [['variable', '변동'], ['mixed', '혼합형'], ['cycle', '주기형'], ['fixed', '전 기간 고정']];
+const rtFixRow = (id, st) => (st.rtype === 'mixed' || st.rtype === 'cycle') ? `<div class="f">${st.rtype === 'mixed' ? '고정 기간' : '변동 주기'} <small>${st.rtype === 'mixed' ? '처음 몇 년 금리가 고정인지' : '금리가 몇 년마다 바뀌는지'}</small></div><div class="in"><input id="${id}" inputmode="numeric" value="${st.fixYears}"><span>년</span></div>` : '';
+function rtHint(st, years) {   // 선택한 금리 유형이 스트레스 금리를 몇 % 얹는지 한 줄로
+  const R = LOAN_RULES, y = Math.min(years, R.maxYears);
+  if (st.rtype === 'variable') return `스트레스 가산 ${R.stressApply.variable}%를 얹어 소득 한도를 계산합니다.`;
+  if (st.rtype === 'fixed') return `스트레스 가산 ${R.stressApply.fixed}%(전 기간 고정)로 소득 한도를 계산합니다.`;
+  const nm = st.rtype === 'mixed' ? '고정' : '주기', ap = stressApplyPct(st.rtype, st.fixYears, y);
+  if (isNaN(ap)) return `${nm} 기간을 년 단위 숫자로 넣어 주세요.`;
+  const t = R.stressApply[st.rtype];
+  return st.fixYears < t.minYears ? `${nm} ${st.fixYears}년은 ${t.minYears}년 미만이라 스트레스 가산 ${ap}%(변동과 같게)로 계산합니다.` : `${nm} ${st.fixYears}년 ÷ 만기 ${y}년 = ${+(st.fixYears / y * 100).toFixed(1)}% → 스트레스 가산 ${ap}%로 계산합니다.`;
+}
 let LNCTX = null;     // 단지 화면이 그릴 때마다 갱신: { code, name, dong, rows, area, bk }
 const lnWon = w => w.toLocaleString('en-US') + '원';
 const lnMan = w => fmtPrice(Math.round(w / 10000));
@@ -1266,7 +1357,6 @@ function lnNum(v) { const n = parseFloat(String(v).replace(/,/g, '')); return is
 function lnIsReg() { return LN.regMode === 'auto' ? loanRegulated(LNCTX.code) : LN.regMode === 'reg'; }
 function lnForm(label) {
   const auto = loanRegulated(LNCTX.code), R = LOAN_RULES, unv = R.regUnverified.includes(String(LNCTX.code));
-  const rh = { variable: '스트레스 가산 100%를 얹어 소득 한도를 계산합니다.', mixed: `단순화: 고정기간 5년 이상인 혼합형 구간의 가산 80%를 씁니다. 주기형은 실제 비율(40~20%)이 더 낮고 구간 경계는 확인하지 못해, 한도를 낮게 잡는 쪽입니다. 고정 5년 미만이면 '변동'을 고르세요.`, fixed: '스트레스 가산 0%(전 기간 고정)로 소득 한도를 계산합니다.' }[LN.rtype];
   return `<div class="f">집값 <small>${esc(label)}</small></div>
     <div class="in"><input id="lnPrice" inputmode="numeric" value="${LN.price || ''}"><span>만원</span><em id="lnPriceTx"></em></div>
     <div id="lnRes"></div>
@@ -1277,8 +1367,9 @@ function lnForm(label) {
     <div class="f">금리 (연 %) <small>예시값입니다. 은행 금리를 직접 넣으세요</small></div>
     <div class="in"><input id="lnRate" inputmode="decimal" value="${LN.rate}"><span>%</span></div>
     <div class="f">만기 <small>수도권은 최대 30년</small></div>${lnSeg('years', [[10, '10년'], [20, '20년'], [30, '30년']])}
-    <div class="f">금리 유형</div>${lnSeg('rtype', [['variable', '변동'], ['mixed', '혼합·주기형'], ['fixed', '전 기간 고정']])}
-    <div class="hint">${rh}</div>
+    <div class="f">금리 유형</div>${lnSeg('rtype', RT_ITEMS)}
+    ${rtFixRow('lnFix', LN)}
+    <div class="hint" id="lnRH"></div>
     <div class="f">구입 유형</div>${lnSeg('buyer', [['none', '무주택'], ['first', '생애최초'], ['fair', '서민·실수요자'], ['dispose', '1주택 처분 조건'], ['multi', '2주택 이상·기존 집 유지']])}
     <div class="hint">${LN.buyer === 'fair' ? '서민·실수요자 = 부부 연소득 9천만원 이하 + 집값 8억 이하 + 무주택 세대주를 모두 충족할 때(규제지역 LTV 60%).' : LN.buyer === 'first' ? '생애최초는 6개월 안 전입 조건이 붙습니다.' : LN.buyer === 'dispose' ? '기존 집을 6개월 안에 파는 조건이면 무주택과 같게 봅니다.' : ''}</div>
     <div class="f">규제지역 여부 <small>자동 판정(${R.asOf} 기준 목록), 다르면 바꾸기</small></div>
@@ -1289,8 +1380,10 @@ function lnForm(label) {
 function lnRender() {
   const price = lnNum($('lnPrice').value), inc = lnNum($('lnInc').value), oth = $('lnOth').value.trim() === '' ? 0 : lnNum($('lnOth').value), rate = lnNum($('lnRate').value);
   LN.price = isNaN(price) ? 0 : price; LN.income = isNaN(inc) ? '' : inc; LN.other = isNaN(oth) ? '' : oth; LN.rate = isNaN(rate) ? '' : rate;
+  if ($('lnFix')) { const fx = lnNum($('lnFix').value); LN.fixYears = isNaN(fx) ? '' : fx; }
   $('lnPriceTx').textContent = price > 0 ? '= ' + fmtPrice(price) : '';
-  const c = loanCalc({ price: price * 1e4, income: inc * 1e4, other: oth * 1e4, rate, years: LN.years, rtype: LN.rtype, buyer: LN.buyer, regulated: lnIsReg() });
+  $('lnRH').textContent = rtHint(LN, LN.years);
+  const c = loanCalc({ price: price * 1e4, income: inc * 1e4, other: oth * 1e4, rate, years: LN.years, rtype: LN.rtype, fixYears: LN.fixYears, buyer: LN.buyer, regulated: lnIsReg() });
   let h;
   if (!c.ok && c.reason === 'multi') h = `<div class="no">대출 불가</div><div class="hint" style="font-size:12.5px;color:var(--tx)">2주택 이상이거나 기존 집을 처분하지 않고 한 채 더 사는 경우, 수도권·규제지역 주택구입 주담대는 받을 수 없습니다(LTV 0%).</div>`;
   else if (!c.ok) h = `<div class="dt">집값·연소득·금리(0~30%)를 숫자로 넣어 주세요.</div>`;
@@ -1304,18 +1397,19 @@ function lnRender() {
       <tr><td>월 상환액<br><small>금리 ${rate}% · ${c.years}년 · 원리금균등</small></td><td>${c.maxLoan > 0 ? lnWon(c.monthly) : '-'}</td></tr>
       <tr><td>필요한 내 돈<br><small>집값 − 대출. 취득세·중개보수는 별도</small></td><td>${lnMan(c.own)}</td></tr></table>`;
   }
-  $('lnRes').innerHTML = h;
+  $('lnRes').innerHTML = staleBand() + h;
 }
 function lnRenderForm() {
   const b = $('lnBody'), st = b.scrollTop;
   b.innerHTML = lnForm(LNCTX.label);
   b.scrollTop = st; lnRender();
 }
-function lnOpen() {
+async function lnOpen() {
   if (!LNCTX) return;
   const d = lnDefaultPrice(); LN.price = d.price; LNCTX.label = d.label;
   $('lnTitle').textContent = `대출 계산 · ${LNCTX.name}`;
   $('loan').classList.add('open');
+  try { await loadRules(); } catch (e) { $('lnBody').innerHTML = `<div class="dt" style="padding:20px">규제 값 파일을 불러오지 못했습니다(${esc(e.message)}). 인터넷 연결을 확인하고 다시 열어 주세요.</div>`; return; }
   lnRenderForm(); $('lnBody').scrollTop = 0;
 }
 function lnClose() { $('loan').classList.remove('open'); }
@@ -1327,6 +1421,247 @@ $('lnBody').addEventListener('click', e => {
   lnRender(); lnRenderForm();
 });
 $('shLink').addEventListener('click', e => { if (e.target.closest('#lnOpen')) lnOpen(); });
+
+// ===== 내 예산으로 찾기 (견본 2026-12-14): 자기 돈 + 대출 한도(위 LOAN_RULES) - 세금·중개보수 -> 살 수 있는 집값 -> 최근 1년 실거래가가 그 안에 드는 단지를 지도에 켠다 =====
+// BUD-CORE-START
+// 세금·중개보수 숫자는 rules.json(setRules가 COST_RULES로 만든다). 출처·시행일은 그 파일의 항목마다 있다.
+function budCost(P, area, buyer) {   // P: 원. 반환: 원(원 미만 버림)
+  const R = COST_RULES;
+  // 6~9억 세율 = (P x 2/3억 - 3) x 1/100 을 '소수점이하 다섯째자리에서 반올림해 넷째자리까지'(지방세법 제11조 제1항 제8호 나목) = 퍼센트로 소수 둘째자리(7억 -> 1.67%)
+  const m = R.acqMid, r = P <= R.acqLow ? R.acqLowPct : P <= R.acqHigh ? Math.round((P / 1e8 * m.mul / m.div - m.sub) * 100) / 100 : R.acqHighPct;
+  const bp = x => Math.round(x * 100);   // 퍼센트를 1/100 정수로(1.67% -> 167): 소수 곱셈 오차로 1원 모자라는 것을 막음
+  const acq0 = Math.floor(P * bp(r) / 10000);
+  const cut = buyer === 'first' && P <= R.firstPriceMax ? Math.min(acq0, R.firstCut) : 0;
+  const edu = Math.floor(acq0 * R.eduOfAcq / 100);
+  const rural = area > R.ruralAreaOver ? Math.floor(P * bp(R.ruralPct) / 10000) : 0;
+  const b = R.brokerage.find(x => P < x.lt); let fee = Math.floor(P * bp(b.pct) / 10000); if (b.cap) fee = Math.min(fee, b.cap);
+  const acq = acq0 - cut;
+  return { acqPct: r, acq, cut, edu, rural, fee, tax: acq + edu + rural, total: acq + edu + rural + fee };
+}
+// q: { cash, income, other: 원, rate, years, rtype, buyer, costs: bool }
+function budNeed(P, area, q, reg) {
+  const lc = q.buyer === 'multi' ? { ok: true, maxLoan: 0, binder: 'multi' } : loanCalc({ price: P, income: q.income, other: q.other, rate: q.rate, years: q.years, rtype: q.rtype, fixYears: q.fixYears, buyer: q.buyer, regulated: reg });
+  const loan = lc.ok ? lc.maxLoan : 0, cost = q.costs ? budCost(P, area, q.buyer) : { total: 0, tax: 0, fee: 0 };
+  return { P, loan, cost, need: P + cost.total - loan, lc };
+}
+// 살 수 있는 가장 비싼 집값(100만원 단위, 전용 84㎡ 가정). 필요한 돈은 집값에 따라 줄지 않으므로(대출 한도는 집값의 일정 비율 이하) 둘로 나눠 찾는다
+function budMaxPrice(q, reg) {
+  if (budNeed(1e6, 84, q, reg).need > q.cash) return null;
+  let lo = 1e6, hi = 500e8;
+  while (hi - lo > 1e6) { const mid = Math.floor((lo + hi) / 2e6) * 1e6; if (mid <= lo) break; if (budNeed(mid, 84, q, reg).need <= q.cash) lo = mid; else hi = mid; }
+  return budNeed(lo, 84, q, reg);
+}
+const budAreaOk = (a, k) => k === 'all' || (k === 's' ? a <= 60 : k === 'm' ? a > 60 && a <= 85 : a > 85);
+// BUD-CORE-END
+
+let BUDX = null, BUD = null;
+const BQ = { cash: 30000, income: 7000, other: 0, rate: 4.0, years: 30, rtype: 'variable', fixYears: 5, buyer: 'none', area: 'all', region: '', costs: 1, recent: '12' };
+const winTx = r => r === '3' ? '최근 3개월' : '최근 1년';
+const BUD_COL = ['#2a2f37', '#24533a', '#2f7a46', '#4ea457', '#8fcf6a', '#d8f08c'];
+const BUD_TH_G = [1, 10, 30, 100, 300], BUD_TH_D = [1, 3, 6, 11, 21];
+const loadBudX = () => BUDX ? Promise.resolve(BUDX) : jget('data/budget.json').then(x => (BUDX = x));
+function budQ() {   // 화면 입력(만원) -> 계산 입력(원)
+  return { cash: BQ.cash * 1e4, income: BQ.income * 1e4, other: BQ.other * 1e4, rate: +BQ.rate, years: +BQ.years, rtype: BQ.rtype, fixYears: +BQ.fixYears, buyer: BQ.buyer, costs: !!+BQ.costs };
+}
+function budRun() {
+  const q = budQ(), res = { rows: [], byGu: {}, byDong: {}, nCx: 0, nSeoul: 0, nGg: 0 };
+  const okCx = new Set(), r3 = BQ.recent === '3';
+  for (const r of BUDX.rows) {
+    // r: [단지, 면적묶음, 면적, 1년 대표가, 1년 건수, 마지막 거래일, 쓴 건수, 3개월 대표가, 3개월 건수, 3개월 쓴 건수]
+    const [k, bk, area, price0, n0, ymd, used0, p3, n3, u3] = r, cx = BUDX.cx[k], code = BUDX.codes[cx[0]][0];
+    if (r3 && !p3) continue;                                  // 최근 3개월 거래가 없으면 뺀다
+    const price = r3 ? p3 : price0, n = r3 ? n3 : n0, used = r3 ? u3 : used0;
+    if (BQ.region && !code.startsWith(BQ.region)) continue;
+    if (!budAreaOk(area, BQ.area)) continue;
+    const reg = loanRegulated(code), x = budNeed(price * 1e4, area, q, reg);
+    if (x.need > q.cash) continue;
+    res.rows.push({ k, bk, code, di: cx[1], ci: cx[2], name: cx[3], by: cx[4], area, price, n, ymd, used, reg, loan: x.loan, cost: x.cost.total, need: x.need, spare: q.cash - x.need });
+    if (!okCx.has(k)) {
+      okCx.add(k); res.byGu[code] = (res.byGu[code] || 0) + 1;
+      const d = res.byDong[code] = res.byDong[code] || {}; d[cx[1]] = (d[cx[1]] || 0) + 1;
+      if (code.startsWith('11')) res.nSeoul++; else res.nGg++;
+    }
+  }
+  res.nCx = okCx.size;
+  const reg = BQ.region === '41' ? null : budMaxPrice(q, true), non = BQ.region === '11' ? null : budMaxPrice(q, false);
+  return { q, res, reg, non, recent: BQ.recent, ok: q.cash >= 0 && q.income >= 0 && q.other >= 0 && q.rate >= 0 && q.rate <= 30 && !isNaN(stressApplyPct(q.rtype, q.fixYears, Math.min(q.years, LOAN_RULES.maxYears))) };
+}
+const bMan = w => fmtPrice(Math.round(w / 1e4));
+const bWhy = x => x.lc.binder === 'multi' ? '대출 불가' : x.loan === 0 ? '대출 0' : x.lc.binder === 'ltv' ? `LTV ${x.lc.ltvPct}% 한도` : x.lc.binder === 'cap' ? '금액 한도' : '소득 DSR 한도';
+function bdMaxCell(x, label, sub) {
+  if (!x) return `<tr><td>${label}<small>${sub}</small></td><td><span class="no">자기 돈이 세금·중개보수에도 모자람</span></td></tr>`;
+  return `<tr><td>${label}<small>${sub}</small></td><td><b>${bMan(x.P)}</b><small>대출 ${bMan(x.loan)}</small><small>(${bWhy(x)})</small><small>세금 ${bMan(x.cost.tax || 0)} · 중개 ${bMan(x.cost.fee || 0)}</small><small>내 돈 ${bMan(x.need)}</small></td></tr>`;
+}
+function bdResHtml(B) {
+  if (!B.ok) return staleBand() + `<div class="dt">자기 돈·연소득·금리(0~30%)와 ${BQ.rtype === 'cycle' ? '변동 주기' : '고정 기간'}를 숫자로 넣어 주세요.</div>`;
+  let h = staleBand() + `<div class="cap">살 수 있는 집값 (추정 · 전용 84㎡로 계산)</div><table>`;
+  if (B.reg !== undefined && BQ.region !== '41') h += bdMaxCell(B.reg, '서울 전체 · 경기 규제지역 15곳', `LTV ${LOAN_RULES.ltvPct.reg[BQ.buyer] ?? 0}% 기준`);
+  if (BQ.region !== '11') h += bdMaxCell(B.non, '경기 비규제 지역', `LTV ${LOAN_RULES.ltvPct.non[BQ.buyer] ?? 0}% 기준`);
+  h += `</table>`;
+  const R = B.res;
+  h += `<div class="cnt">이 예산 안에 <b>${winTx(BQ.recent)} 거래가</b> 있는 단지 <b>${R.nCx.toLocaleString()}곳</b>` + (BQ.region ? '' : ` <span class="dt">(서울 ${R.nSeoul.toLocaleString()} · 경기 ${R.nGg.toLocaleString()})</span>`) +
+    `<div class="dt" style="margin-top:3px">${BQ.area === 'all' ? '모든 평형' : { s: '전용 60㎡ 이하', m: '전용 60~85㎡', l: '전용 85㎡ 초과' }[BQ.area]} · 단지마다 실제 면적·지역 규제로 다시 계산</div></div>`;
+  h += `<button id="bdGo" type="button" ${R.nCx ? '' : 'disabled'}>지도에서 보기 →</button>`;
+  return h;
+}
+function bdSeg(k, items) { return `<div class="seg">` + items.map(([v, t]) => `<button type="button" data-k="${k}" data-v="${v}" class="${String(BQ[k]) === String(v) ? 'on' : ''}">${t}</button>`).join('') + `</div>`; }
+function bdForm() {
+  const R = LOAN_RULES, C = COST_RULES;
+  return `<div id="bdRes"></div>
+    <div class="f">자기 돈 <small>지금 쓸 수 있는 현금·예금(돌려받을 전세보증금 포함) · 예시값</small></div>
+    <div class="in"><input id="bdCash" inputmode="numeric" value="${BQ.cash}"><span>만원</span><em id="bdCashTx"></em></div>
+    <div class="f">연소득 <small>세전, 부부 합산 가능 · 예시값</small></div>
+    <div class="in"><input id="bdInc" inputmode="numeric" value="${BQ.income}"><span>만원</span></div>
+    <div class="f">다른 대출의 연 원리금 상환액 <small>없으면 0</small></div>
+    <div class="in"><input id="bdOth" inputmode="numeric" value="${BQ.other}"><span>만원</span></div>
+    <div class="f">금리 (연 %) <small>예시값입니다. 은행 금리를 직접 넣으세요</small></div>
+    <div class="in"><input id="bdRate" inputmode="decimal" value="${BQ.rate}"><span>%</span></div>
+    <div class="f">만기</div>${bdSeg('years', [[10, '10년'], [20, '20년'], [30, '30년']])}
+    <div class="f">금리 유형</div>${bdSeg('rtype', RT_ITEMS)}
+    ${rtFixRow('bdFix', BQ)}
+    <div class="hint" id="bdRH"></div>
+    <div class="f">구입 유형</div>${bdSeg('buyer', [['none', '무주택'], ['first', '생애최초'], ['fair', '서민·실수요자'], ['dispose', '1주택 처분 조건'], ['multi', '2주택 이상']])}
+    <div class="hint">${BQ.buyer === 'fair' ? '서민·실수요자 = 부부 연소득 9천만원 이하 + 집값 8억 이하 + 무주택 세대주(규제지역 LTV 60%). 요건을 벗어나는 단지는 무주택 40%로 계산합니다.' : BQ.buyer === 'first' ? '생애최초: LTV 70%, 6개월 안 전입 조건. 취득세 감면 200만원 한도(12억 이하)를 넣어 계산합니다.' : BQ.buyer === 'multi' ? '수도권 추가 주택 구입 주담대는 받을 수 없어(LTV 0%) 자기 돈만으로 계산합니다. 다주택 취득세 중과는 반영하지 않았습니다.' : ''}</div>
+    <div class="f">평형 (전용면적)</div>${bdSeg('area', [['all', '전체'], ['s', '60㎡ 이하'], ['m', '60~85㎡'], ['l', '85㎡ 초과']])}
+    <div class="f">지역</div>${bdSeg('region', [['', '서울+경기'], ['11', '서울'], ['41', '경기']])}
+    <div class="f">세금·중개보수</div>${bdSeg('costs', [[1, '포함해서 계산'], [0, '빼고 계산']])}
+    <div class="f">집값으로 볼 거래 <small>3개월만 고르면 최근 가격이 더 빨리 반영</small></div>${bdSeg('recent', [['12', '최근 1년'], ['3', '최근 3개월만']])}
+    <div id="bdHow"><b>계산 방법</b>
+      <ol><li>단지·면적마다: <b>필요한 내 돈 = 집값 + 취득세 등 + 중개보수 − 대출 한도</b>. 이 값이 자기 돈 이하이면 지도에 켭니다.</li>
+      <li>집값 = 그 단지·면적의 ${BQ.recent === '3' ? `최근 3개월(${ymdS(BUDX ? BUDX.since3 : 0)}~${BUDX ? BUDX.asof : ''}), 그 안에 거래가 없는 곳은 뺍니다.` : `최근 1년(${ymdS(BUDX ? BUDX.since : 0)}~${BUDX ? BUDX.asof : ''})`} 중개 거래 중 <b>가장 최근 3건의 중앙값</b>(취소·직거래 제외). 지금 매물 가격이 아닙니다.</li>
+      <li>대출 한도 = LTV 한도·금액 한도(15억 이하 6억 / 25억 이하 4억 / 초과 2억)·소득(DSR ${R.dsrPct}%, 스트레스 금리 ${R.stressPct}%를 금리 유형별 적용비율만큼 가산) 중 가장 작은 값. 단지가 있는 구·시로 규제지역 여부를 자동 판정합니다.</li>
+      <li>취득세 = 6억 이하 1%, 9억 이하 (집값[억]×2/3−3)%(소수 둘째 자리 반올림, 7억 → 1.67%), 9억 초과 3% + 지방교육세(취득세의 10%) + 전용 85㎡ 초과면 농어촌특별세 0.2%. 중개보수 = 법정 상한 요율(9억 미만 0.4%, 12억 미만 0.5%, 15억 미만 0.6%, 그 이상 0.7%), 부가세 별도.</li>
+      <li>맨 위 '살 수 있는 집값'은 전용 84㎡로 가정해 위 식이 자기 돈과 같아지는 집값을 100만원 단위로 찾은 값입니다.</li></ol>
+      빠진 것: 등기 비용(법무사·국민주택채권), 이사·수리비, 정책대출(디딤돌·보금자리론), 2금융권, 1억 이하 대출의 DSR 예외, 다주택 중과세.</div>
+    <div id="bdFoot">추정입니다. 실제 대출 한도는 은행 심사에서, 세금은 개인 사정에서 달라집니다. 대출 규제 ${R.asOf} 확인 기준(스트레스 금리 ${R.stressPct}%는 ${R.stressUntil}까지 값) · 세금·중개보수 ${C.asOf} 기준. 특정 단지를 사라는 뜻이 아니라, 넣은 예산 안에 최근 실거래가가 있었던 곳을 보여 줍니다. 지난 거래 기록이며 매물 정보가 아닙니다. 입력한 값은 이 기기 안에서만 쓰이고 어디로도 보내지 않습니다.</div>`;
+}
+let BDLAST = null;
+function bdRender() {
+  const n = id => { const v = $(id).value.trim(); return v === '' ? NaN : parseFloat(v.replace(/,/g, '')); };
+  const cash = n('bdCash'), inc = n('bdInc'), oth = $('bdOth').value.trim() === '' ? 0 : n('bdOth'), rate = n('bdRate');
+  BQ.cash = cash; BQ.income = inc; BQ.other = oth; BQ.rate = rate;
+  if ($('bdFix')) { const fx = n('bdFix'); BQ.fixYears = isNaN(fx) ? '' : fx; }
+  $('bdCashTx').textContent = cash > 0 ? '= ' + fmtPrice(Math.round(cash)) : '';
+  $('bdRH').textContent = rtHint(BQ, BQ.years);
+  if ([cash, inc, oth, rate].some(x => isNaN(x))) { $('bdRes').innerHTML = `<div class="dt">자기 돈·연소득·금리를 숫자로 넣어 주세요.</div>`; BDLAST = null; return; }
+  BDLAST = budRun();
+  $('bdRes').innerHTML = bdResHtml(BDLAST);
+}
+function bdRenderForm() { const b = $('bdBody'), st = b.scrollTop; b.innerHTML = bdForm(); b.scrollTop = st; bdRender(); }
+async function bdOpen() {
+  $('bud').classList.add('open'); $('bdBody').innerHTML = '<div class="dt" style="padding:20px">단지 가격 불러오는 중…</div>';
+  try { await Promise.all([loadBudX(), loadRules()]); } catch (e) { $('bdBody').innerHTML = `<div class="dt" style="padding:20px">자료 오류: ${esc(e.message)}</div>`; return; }
+  bdRenderForm(); $('bdBody').scrollTop = 0;
+}
+function bdClose() { $('bud').classList.remove('open'); }
+function budApply() {   // '지도에서 보기': 지도·시트를 예산 모드로
+  if (!BDLAST || !BDLAST.ok) return;
+  BUD = BDLAST; bdClose();
+  if (playing) $('play').click();
+  document.body.classList.add('bud');
+  const R = BUD.res, mx = x => x ? bMan(x.P) : '없음';
+  $('budBt').innerHTML = `<b>내 예산</b> 자기 돈 ${fmtPrice(Math.round(BQ.cash))} · 살 수 있는 집값(84㎡) ${BQ.region !== '41' ? '서울·규제 ' + mx(BUD.reg) : ''}${BQ.region === '' ? ' / ' : ''}${BQ.region !== '11' ? '경기 비규제 ' + mx(BUD.non) : ''}<br>${winTx(BUD.recent)} 거래가 예산 안인 단지 <b>${R.nCx.toLocaleString()}곳</b> · 구를 누르면 동·단지`;
+  $('budStale').innerHTML = staleBand();
+  $('budLeg').innerHTML = '단지 수' + [['0', 0], ['1+', 1], ['10+', 2], ['30+', 3], ['100+', 4], ['300+', 5]].map(([t, i]) => `<i style="background:${BUD_COL[i]}"></i>${t}`).join('');
+  if (!$('sheet').classList.contains('open')) $('info').innerHTML = '<span class="dt">초록이 밝고 높을수록 예산 안에 최근 거래가 있는 단지가 많은 곳입니다. 구를 누르면 동·단지 목록.</span>';
+  if (BQ.region !== region) setRegion(BQ.region);
+  if (dongMode && DONG) { clearLabels(); }
+  render(); fitPad();
+}
+function budOff() {
+  BUD = null; document.body.classList.remove('bud');
+  if (dongMode && DONG) { clearLabels(); DS = null; legend(); }
+  if (!$('sheet').classList.contains('open')) $('info').innerHTML = '<span class="dt">구(시·군)를 누르면 동·단지·최근 거래까지 내려갑니다.</span>';
+  render(); fitPad();
+}
+function budGuState(id) {
+  const n = BUD.res.byGu[id] || 0;
+  return { h: n ? H0 + Math.log10(1 + n) * 4200 : H0, c: BUD_COL[bandOf(BUD_TH_G, n)], low: 0 };
+}
+function budInfo(id) {
+  const f = GEO.features.find(x => x.properties.id === id), n = BUD.res.byGu[id] || 0;
+  return `<span class="nm">${esc(f.properties.name)}</span><span class="pc">단지 ${n}곳</span><div class="dt">${loanRegulated(id) ? '규제지역' : '비규제'} · ${winTx(BUD.recent)} 거래가가 예산 안에 드는 단지 수</div>`;
+}
+function budRenderDong() {
+  const cnt = BUD.res.byDong[DONG.code] || {}, Hmax = Math.max(500, DONG.dimM * 0.3);
+  let mx = 1;
+  for (const P of DONG.list) if (P.s) { P._bn = P.d.reduce((a, di) => a + (cnt[di] || 0), 0); mx = Math.max(mx, P._bn); }
+  for (const P of DONG.list) {
+    if (!P.s) continue;
+    const n = P._bn, u = n ? Math.log10(1 + n) / Math.log10(1 + mx) : 0;
+    let c = BUD_COL[bandOf(BUD_TH_D, n)];
+    if (selPid) c = P.id === selPid ? mix(c, '#ffffff', 0.3) : mix(c, '#000000', 0.38);
+    P._bh = n ? Hmax * (0.08 + 0.92 * u) : 25;
+    map.setFeatureState({ source: 'dong', id: P.id }, { h: P._bh, c, low: 0 });
+  }
+  if (!LBL.length) makeLabels(); else budLabels();
+}
+function budLabels() {
+  if (!LBL.length) return;
+  const mpp = 78271.5 * Math.cos(map.getCenter().lat * Math.PI / 180) / Math.pow(2, map.getZoom()), sp = Math.sin(map.getPitch() * Math.PI / 180);
+  for (const l of LBL) {
+    const n = l.P._bn || 0, isSel = l.P.id === selPid;
+    l.m.setOffset([0, -Math.round((l.P._bh || 25) / mpp * sp) - 2]);
+    l.el.textContent = (l.P.name.replace(/(동|가)$/, m => m === '동' ? '' : m) || l.P.name) + (n ? ' ' + n : '');
+    l.el.classList.toggle('sel', isSel);
+    l.el.style.display = (isSel || (n && l.w / mpp > 30)) ? '' : 'none';
+    l.pr = (isSel ? 2 : 0) + n / 1000;
+  }
+  const shown = LBL.filter(l => l.el.style.display !== 'none').sort((a, b) => b.pr - a.pr), kept = [];
+  for (const l of shown) {
+    const q = l.el.getBoundingClientRect(); if (!q.width) continue;
+    if (kept.some(k => q.left < k.right + 2 && q.right > k.left - 2 && q.top < k.bottom + 1 && q.bottom > k.top - 1)) l.el.style.display = 'none'; else kept.push(q);
+  }
+}
+let budSort = 'p';
+function drawBud() {
+  const gu = detail, code = gu.code, R = BUD.res, body = $('shMain');
+  if (view.lv !== 'gu' && sheetState === 'peek') setSheetState('mid');
+  const D = view.di != null ? gu.dongs[view.di] : null;
+  $('crumb').textContent = ['지도', gu.name].concat(D ? [D.u] : []).join(' › ') + ' · 내 예산';
+  $('shLink').style.display = 'none';
+  setDsel(view.di != null && DONG ? DONG.diPoly[view.di] : '');
+  const reg = loanRegulated(code), rowsG = R.rows.filter(r => r.code === code);
+  const sub = `자기 돈 ${fmtPrice(Math.round(BQ.cash))} · ${reg ? '규제지역' : '비규제'}(LTV ${LOAN_RULES.ltvPct[reg ? 'reg' : 'non'][BQ.buyer] ?? 0}%) · 집값 = ${winTx(BUD.recent)} 중개 거래 중 최근 3건 중앙값`;
+  if (view.lv === 'gu') {
+    $('shTitle').innerHTML = `${esc(gu.name)}<span class="pc">예산 안 단지 ${(R.byGu[code] || 0).toLocaleString()}곳</span>`;
+    $('shSub').innerHTML = sub;
+    const g = {}; for (const r of rowsG) (g[r.di] = g[r.di] || []).push(r);
+    const ds = Object.keys(g).map(di => ({ di: +di, rows: g[di], n: new Set(g[di].map(r => r.k)).size })).filter(o => !guFilter || guFilter.includes(o.di)).sort((a, b) => b.n - a.n || a.di - b.di);
+    let h = (guFilter ? `<div class="dt" style="margin:6px 0">${esc(guFilterName)} 안 · <a href="#" id="gfClear" style="color:#8aa4c8">구 전체 보기</a></div>` : '') + `<div class="dt">동 ${ds.length}곳 · 예산 안 단지가 많은 순 · 오른쪽 = 그 동에서 예산 안에 드는 집값 범위</div><div class="list bdl">`;
+    for (const o of ds) {
+      const ps = o.rows.map(r => r.price).sort((a, b) => a - b);
+      h += `<div class="it" data-di="${o.di}"><div class="l"><b>${esc(gu.dongs[o.di].u)}</b><small>예산 안 단지 ${o.n}곳 · 단지×면적 ${o.rows.length}개</small></div><div class="r"><b>${fmtPrice(ps[ps.length - 1])}까지</b><small>가장 싼 곳 ${fmtPrice(ps[0])}</small></div></div>`;
+    }
+    if (!ds.length) h += '<div class="dt" style="padding:14px 2px">이 구에는 지금 예산 안에 ${winTx(BUD.recent)} 거래가가 드는 단지가 없습니다. 자기 돈·평형을 바꿔 보거나 다른 구를 보세요.</div>';
+    body.innerHTML = h + '</div>';
+    if ($('gfClear')) $('gfClear').onclick = e => { e.preventDefault(); guFilter = null; drawSheet(); };
+    body.querySelectorAll('.it').forEach(el => el.onclick = () => { view = { lv: 'dong', di: +el.dataset.di, ci: null }; drawSheet(); $('shBody').scrollTop = 0; });
+  } else {
+    const rows = rowsG.filter(r => r.di === view.di).sort(budSort === 'p' ? (a, b) => b.price - a.price : (a, b) => b.n - a.n || b.price - a.price);
+    $('shTitle').innerHTML = `${esc(D.u)}<span class="pc">예산 안 ${new Set(rows.map(r => r.k)).size}곳</span>`;
+    $('shSub').innerHTML = `${esc(gu.name)} · ` + sub;
+    let h = `<div class="tabs"><button data-s="p" class="${budSort === 'p' ? 'on' : ''}">비싼 순</button><button data-s="n" class="${budSort === 'n' ? 'on' : ''}">거래 많은 순</button></div><div class="dt">단지×면적 ${rows.length}개 · 오른쪽: 집값(최근 3건 중앙값) / 대출 / 필요한 내 돈(세금·중개 포함) / 남는 돈 · 누르면 그 면적 거래 목록</div><div class="list bdl">`;
+    for (const r of rows) {
+      h += `<div class="it" data-ci="${r.ci}" data-bk="${r.bk}"><div class="l"><b>${esc(r.name)}</b><small>전용 ${r.area}㎡ · ${r.by ? r.by + '년 준공' : ''}</small><small>${BUD.recent === '3' ? '3개월' : '1년'} ${r.n >= 12 ? '12건 이상' : r.n + '건'} · 마지막 ${ymdS(r.ymd)}</small></div><div class="r"><b>${fmtPrice(r.price)}</b><small>대출 ${bMan(r.loan)}</small><small>내 돈 ${bMan(r.need)}</small><small class="g">남는 돈 ${bMan(r.spare)}</small></div></div>`;
+    }
+    body.innerHTML = h + '</div>';
+    body.querySelectorAll('[data-s]').forEach(el => el.onclick = () => { budSort = el.dataset.s; drawSheet(); });
+    body.querySelectorAll('.it').forEach(el => el.onclick = () => { view = { lv: 'cx', di: view.di, ci: +el.dataset.ci, bk: el.dataset.bk }; drawSheet(); $('shBody').scrollTop = 0; });
+  }
+}
+$('budBtn').addEventListener('click', bdOpen);
+$('budEdit').addEventListener('click', bdOpen);
+$('budOff').addEventListener('click', budOff);
+$('bdClose').addEventListener('click', bdClose);
+$('bdBody').addEventListener('input', e => { if (e.target.tagName === 'INPUT') bdRender(); });
+$('bdBody').addEventListener('click', e => {
+  if (e.target.closest('#bdGo')) return budApply();
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const k = b.dataset.k; BQ[k] = (k === 'years' || k === 'costs') ? +b.dataset.v : b.dataset.v;
+  bdRenderForm();
+});
+window.__bud = { loadRules, loanCalc, stressApplyPct, rules: () => RULES_RAW, budCost, budNeed, budMaxPrice, budRun: () => budRun(), BQ, state: () => BUD, loadBudX, open: bdOpen, apply: budApply, off: budOff };
 
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 boot().catch(e => { $('err').textContent = '시작 오류: ' + e.message; });
