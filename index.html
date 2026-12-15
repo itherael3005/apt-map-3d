@@ -155,6 +155,11 @@
   #bdRes .cnt { margin-top:8px; padding-top:8px; border-top:1px solid #2a313c; font-size:13.5px; word-break:keep-all; }
   #bdRes .cnt b { color:#bfe8a6; font-size:17px; }
   #bdRes .no { color:#ff9a9a; font-weight:700; }
+  #bdRes .lims { margin-top:3px; }
+  #bdRes .lims .bind { color:#ffd27a; font-weight:700; }
+  #bdRes .alt { margin-top:8px; padding:8px 10px; background:#1b212a; border-radius:10px; font-size:12.5px; line-height:1.5; word-break:keep-all; }
+  #bdRes .alt b { color:#ffd27a; }
+  #bdRes .alt span { color:var(--mut); font-size:11.5px; }
   #bdGo { width:100%; margin-top:8px; background:#3f8a4f; border-color:#3f8a4f; color:#fff; font-size:15px; padding:10px; }
   #bdHow { margin-top:14px; background:#12161c; border:1px solid #232a34; border-radius:10px; padding:9px 11px; color:#a9b2bf; font-size:11.5px; line-height:1.5; word-break:keep-all; }
   #bdHow b { color:var(--tx); } #bdHow ol { margin:4px 0 0; padding-left:18px; } #bdHow li { margin:2px 0; }
@@ -1698,16 +1703,34 @@ function budRun() {
 }
 const bMan = w => fmtPrice(Math.round(w / 1e4));
 const bWhy = x => x.lc.binder === 'multi' ? '대출 불가' : x.loan === 0 ? '대출 0' : x.lc.binder === 'ltv' ? `LTV ${x.lc.ltvPct}% 한도` : x.lc.binder === 'cap' ? '금액 한도' : '소득 DSR 한도';
+// 팀장 12-15: 대출액이 왜 그 값인지 세 한도를 나란히 보인다(사용자 '왜 대출이 3억밖에')
+function bLims(x) {
+  const c = x.lc; if (!c || c.binder === 'multi' || c.limLtv === undefined) return '';
+  const m = (k, t) => `<span class="${c.binder === k ? 'bind' : ''}">${t}</span>`;
+  return `<small class="lims">${m('ltv', `집값의 ${c.ltvPct}% ${bMan(c.limLtv)}`)} · ${m('cap', `금액 한도 ${bMan(c.limCap)}`)} · ${m('dsr', `소득 한도 ${bMan(c.limDsr)}`)}<br>셋 중 가장 작은 값</small>`;
+}
+function bdAltHtml(B) {   // 다른 구입 유형·소득이면 얼마나 달라지는지 한 줄
+  const q = B.q, x = B.reg || B.non; if (!x || !x.lc || x.lc.binder === 'multi') return '';
+  const reg = !!B.reg, out = [];
+  if (BQ.buyer === 'none') {
+    const a = budMaxPrice(Object.assign({}, q, { buyer: 'first' }), reg);
+    if (a && a.P > x.P) out.push(`<b>생애최초</b>로 사면(LTV ${LOAN_RULES.ltvPct[reg ? 'reg' : 'non'].first}%) ${reg ? '규제지역' : '비규제'} 집값 ${bMan(a.P)} · 대출 ${bMan(a.loan)} (${bWhy(a)})`);
+  }
+  if (x.lc.binder === 'dsr') out.push(`지금은 <b>연소득</b>이 대출을 막고 있습니다. 연소득·금리·만기를 실제 값으로 바꾸면 달라집니다.`);
+  else if (x.lc.binder === 'ltv') out.push(`지금은 <b>집값 대비 비율(LTV)</b>이 대출을 막고 있습니다. 소득을 올려도 이 금액은 늘지 않습니다.`);
+  else if (x.lc.binder === 'cap') out.push(`지금은 <b>금액 한도</b>가 대출을 막고 있습니다(15억 이하 6억 / 25억 이하 4억 / 초과 2억).`);
+  return out.length ? `<div class="alt">${out.join('<br>')}<br><span>구입 유형과 연소득은 바로 아래에서 바꿉니다.</span></div>` : '';
+}
 function bdMaxCell(x, label, sub) {
   if (!x) return `<tr><td>${label}<small>${sub}</small></td><td><span class="no">자기 돈이 세금·중개보수에도 모자람</span></td></tr>`;
-  return `<tr><td>${label}<small>${sub}</small></td><td><b>${bMan(x.P)}</b><small>대출 ${bMan(x.loan)}</small><small>(${bWhy(x)})</small><small>세금 ${bMan(x.cost.tax || 0)} · 중개 ${bMan(x.cost.fee || 0)}</small><small>내 돈 ${bMan(x.need)}</small></td></tr>`;
+  return `<tr><td>${label}<small>${sub}</small></td><td><b>${bMan(x.P)}</b><small>대출 ${bMan(x.loan)} (${bWhy(x)})</small>${bLims(x)}<small>세금 ${bMan(x.cost.tax || 0)} · 중개 ${bMan(x.cost.fee || 0)}</small><small>내 돈 ${bMan(x.need)}</small></td></tr>`;
 }
 function bdResHtml(B) {
   if (!B.ok) return staleBand() + `<div class="dt">자기 돈·연소득·금리(0~30%)와 ${BQ.rtype === 'cycle' ? '변동 주기' : '고정 기간'}를 숫자로 넣어 주세요.</div>`;
   let h = staleBand() + `<div class="cap">살 수 있는 집값 (추정 · 전용 84㎡로 계산)</div><table>`;
   if (B.reg !== undefined && BQ.region !== '41') h += bdMaxCell(B.reg, '서울 전체 · 경기 규제지역 15곳', `LTV ${LOAN_RULES.ltvPct.reg[BQ.buyer] ?? 0}% 기준`);
   if (BQ.region !== '11') h += bdMaxCell(B.non, '경기 비규제 지역', `LTV ${LOAN_RULES.ltvPct.non[BQ.buyer] ?? 0}% 기준`);
-  h += `</table>`;
+  h += `</table>` + bdAltHtml(B);
   const R = B.res;
   h += `<div class="cnt">이 예산 안에 <b>${winTx(BQ.recent)} 거래가</b> 있는 단지 <b>${R.nCx.toLocaleString()}곳</b>` + (BQ.region ? '' : ` <span class="dt">(서울 ${R.nSeoul.toLocaleString()} · 경기 ${R.nGg.toLocaleString()})</span>`) +
     `<div class="dt" style="margin-top:3px">${BQ.area === 'all' ? '모든 평형' : { s: '전용 60㎡ 이하', m: '전용 60~85㎡', l: '전용 85㎡ 초과' }[BQ.area]} · 단지마다 실제 면적·지역 규제로 다시 계산</div></div>`;
@@ -1722,6 +1745,8 @@ function bdForm() {
     <div class="in"><input id="bdCash" inputmode="numeric" value="${BQ.cash}"><span>만원</span><em id="bdCashTx"></em></div>
     <div class="f">연소득 <small>세전, 부부 합산 가능 · 예시값</small></div>
     <div class="in"><input id="bdInc" inputmode="numeric" value="${BQ.income}"><span>만원</span></div>
+    <div class="f">구입 유형</div>${bdSeg('buyer', [['none', '무주택'], ['first', '생애최초'], ['fair', '서민·실수요자'], ['dispose', '1주택 처분 조건'], ['multi', '2주택 이상']])}
+    <div class="hint">${BQ.buyer === 'fair' ? '서민·실수요자 = 부부 연소득 9천만원 이하 + 집값 8억 이하 + 무주택 세대주(규제지역 LTV 60%). 요건을 벗어나는 단지는 무주택 40%로 계산합니다.' : BQ.buyer === 'first' ? '생애최초: LTV 70%, 6개월 안 전입 조건. 취득세 감면 200만원 한도(12억 이하)를 넣어 계산합니다.' : BQ.buyer === 'multi' ? '수도권 추가 주택 구입 주담대는 받을 수 없어(LTV 0%) 자기 돈만으로 계산합니다. 다주택 취득세 중과는 반영하지 않았습니다.' : ''}</div>
     <div class="f">다른 대출의 연 원리금 상환액 <small>없으면 0</small></div>
     <div class="in"><input id="bdOth" inputmode="numeric" value="${BQ.other}"><span>만원</span></div>
     <div class="f">금리 (연 %) <small>예시값입니다. 은행 금리를 직접 넣으세요</small></div>
@@ -1730,8 +1755,6 @@ function bdForm() {
     <div class="f">금리 유형</div>${bdSeg('rtype', RT_ITEMS)}
     ${rtFixRow('bdFix', BQ)}
     <div class="hint" id="bdRH"></div>
-    <div class="f">구입 유형</div>${bdSeg('buyer', [['none', '무주택'], ['first', '생애최초'], ['fair', '서민·실수요자'], ['dispose', '1주택 처분 조건'], ['multi', '2주택 이상']])}
-    <div class="hint">${BQ.buyer === 'fair' ? '서민·실수요자 = 부부 연소득 9천만원 이하 + 집값 8억 이하 + 무주택 세대주(규제지역 LTV 60%). 요건을 벗어나는 단지는 무주택 40%로 계산합니다.' : BQ.buyer === 'first' ? '생애최초: LTV 70%, 6개월 안 전입 조건. 취득세 감면 200만원 한도(12억 이하)를 넣어 계산합니다.' : BQ.buyer === 'multi' ? '수도권 추가 주택 구입 주담대는 받을 수 없어(LTV 0%) 자기 돈만으로 계산합니다. 다주택 취득세 중과는 반영하지 않았습니다.' : ''}</div>
     <div class="f">평형 (전용면적)</div>${bdSeg('area', [['all', '전체'], ['s', '60㎡ 이하'], ['m', '60~85㎡'], ['l', '85㎡ 초과']])}
     <div class="f">지역</div>${bdSeg('region', [['', '서울+경기'], ['11', '서울'], ['41', '경기']])}
     <div class="f">세금·중개보수</div>${bdSeg('costs', [[1, '포함해서 계산'], [0, '빼고 계산']])}
