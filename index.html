@@ -6,6 +6,7 @@
 <title>서울·경기 아파트 실거래가 3D 지도</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0e1116">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
 <style>
@@ -172,6 +173,7 @@
   body.bud #sheet.full { height:calc(100% - 150px - env(safe-area-inset-top)); }
   #bdRes td:first-child { width:42%; }
   /* 대출 계산(전체 화면 겹창) */
+  #lkCopy { min-height:36px; }
   #shLink button { flex:none; background:var(--ac); color:#1b1204; border:1px solid var(--ac); border-radius:10px; padding:5px 10px; font-size:12.5px; font-weight:800; white-space:nowrap; }
   table.tr tr.pk { cursor:pointer; } table.tr tr.pk.sel td { background:#2a2417; } table.tr tr.pk.sel td.pr b { color:var(--ac); }
   #loan { display:none; position:fixed; inset:0; z-index:30; background:var(--bg); flex-direction:column; padding-top:env(safe-area-inset-top); }
@@ -276,6 +278,14 @@
   #shCtl #kindRow { margin:4px 0 2px; } #shCtl #playRow { margin:2px 0 0; } #shCtl #date { font-size:15px; }
   #shNav button { min-height:40px; }
   #shGrip { height:24px; }
+  /* 12-15 폰 개선: 구 이름표(누르는 칸 36px 이상, 보이는 딱지는 작게) */
+  #shLink #lkCopy { background:#262d38; color:var(--ac); border-color:#6b5a3a; font-weight:700; }
+  .gl2 { display:flex; align-items:center; justify-content:center; height:36px; min-width:44px; cursor:pointer; -webkit-user-select:none; user-select:none; }
+  .gl2 span { font-size:11px; font-weight:700; line-height:1; color:#fff; background:rgba(14,17,22,.8); border:1px solid rgba(255,255,255,.35); border-radius:7px; padding:2px 4px; white-space:nowrap; pointer-events:none; }
+  body.sfull .gl2 { visibility:hidden; }
+  /* 범례 숫자·안내 글은 12px 이상 */
+  #legtx, #hud #legtx, #budLeg, #lownote, #src, #srcline, #asof, #datesub, .dt, #aboutHead .sub, #intro .sub, #shAct span, .note, #sheet #shGrip span, #newNote { font-size:12px; }
+  #src { line-height:1.45; }
   @media (orientation:landscape) and (max-height:520px) {
     #ctlMore, #pMore { display:block; } #pGrip, #ctlMoreBtn { display:none !important; }
     #panel { max-height:none; border-radius:0; } #datesub { margin-left:0; }
@@ -327,7 +337,7 @@
     </div>
   </div>
   <div id="pMore">
-  <div class="chips" id="regChips"><b>지역</b><button data-r="" class="on">서울+경기</button><button data-r="11">서울</button><button data-r="41">경기</button></div>
+  <div class="chips" id="regChips"><b>지역</b><button data-r="">서울+경기</button><button data-r="11" class="on">서울</button><button data-r="41">경기</button></div>
   <div id="asof"></div>
   <div id="aboutHead"><h1>서울·경기 아파트 실거래가 3D 지도</h1>
   <div class="sub">높이·색 = ㎡당 실거래가 중앙값(수준) 또는 기준월 대비 변동률. 구를 누르면 동·단지·거래 목록</div></div>
@@ -513,15 +523,21 @@ function render() {
   if (noRent(t)) $('datesub').textContent = '전세 자료 수집 중';
   updateNewRow(); updGrip();
   if (dongMode) renderDong();
-  else for (const f of GEO.features) {
-    const id = f.properties.id;
-    if (BUD) { map.setFeatureState({ source: 'sgg', id }, budGuState(id)); continue; }
-    const r = calc(id, t);
-    let st;
-    if (!r) st = { h: H0, c: NODATA, low: 0 };
-    else st = { h: heightOf(r), c: r.low ? mix(colorOf(r), NODATA, 0.6) : colorOf(r), low: r.low ? 1 : 0 };
-    map.setFeatureState({ source: 'sgg', id }, st);
+  else {
+    let hm = H0;
+    for (const f of GEO.features) {
+      const id = f.properties.id;
+      if (BUD) { const bs = budGuState(id); map.setFeatureState({ source: 'sgg', id }, bs); if (!region || id.startsWith(region)) hm = Math.max(hm, bs.h); continue; }
+      const r = calc(id, t);
+      let st;
+      if (!r) st = { h: H0, c: NODATA, low: 0 };
+      else st = { h: heightOf(r), c: r.low ? mix(colorOf(r), NODATA, 0.6) : colorOf(r), low: r.low ? 1 : 0 };
+      map.setFeatureState({ source: 'sgg', id }, st);
+      if (!region || id.startsWith(region)) hm = Math.max(hm, st.h);
+    }
+    HMAX = hm; applyHS();
   }
+  updateGuLabels();
   $('slider').value = t;
   showInfo();
   if ($('sheet').classList.contains('open')) drawSheet();
@@ -575,8 +591,45 @@ function pads() {
   return { top: topH() + 10, bottom: $('panel').offsetHeight + 6, left: 0, right: 0 };
 }
 function topH() { return Math.round($('top').getBoundingClientRect().bottom); }   // 검색칸·범례 띠(·예산 띠)가 끝나는 곳
-function fitPad() { if (!map) return; if (dongMode && DONG && !userMoved) fitGu(300); else map.easeTo({ padding: pads(), duration: 0 }); }
+function fitPad() {
+  if (!map) return;
+  if (dongMode && DONG && !userMoved) fitGu(300);
+  else if (!dongMode && regFit && !userMoved && !$('sheet').classList.contains('open')) fitRegion(region, 0);
+  else map.easeTo({ padding: pads(), duration: 0 });
+}
 let userMoved = false;
+// 12-15 폰 개선: 처음엔 서울에 맞춰 크게. 지역(서울·경기·전체)에 맞춰 화면을 꽉 채운다(기울기는 그대로 입체)
+let regFit = true;            // 지금 카메라가 '지역 맞춤' 그대로인가(사용자가 끌거나 확대하면 false)
+const FIT_PITCH = 55, RBB = {};
+function regionBBox(r) {
+  if (RBB[r]) return RBB[r];
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const walk = a => { if (typeof a[0] === 'number') { x0 = Math.min(x0, a[0]); x1 = Math.max(x1, a[0]); y0 = Math.min(y0, a[1]); y1 = Math.max(y1, a[1]); } else a.forEach(walk); };
+  GEO.features.filter(g => !r || g.properties.id.startsWith(r)).forEach(g => walk(g.geometry.coordinates));
+  return (RBB[r] = [[x0, y0], [x1, y1]]);
+}
+function fitRegion(r, dur) {
+  if (!map || !GEO) return;
+  const bb = regionBBox(r), pd = pads(), W = innerWidth, H = innerHeight;
+  const rect = { x0: pd.left + 3, x1: W - pd.right - 3, y0: pd.top + 0.05 * H, y1: H - pd.bottom - 2 };   // 위쪽은 기둥이 솟을 자리를 조금 남김
+  const rw = rect.x1 - rect.x0, rh = rect.y1 - rect.y0;
+  const cs = [[bb[0][0], bb[0][1]], [bb[1][0], bb[0][1]], [bb[1][0], bb[1][1]], [bb[0][0], bb[1][1]]];
+  const save = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), padding: map.getPadding() };
+  map.jumpTo({ padding: pd, pitch: FIT_PITCH, bearing: 0, center: [(bb[0][0] + bb[1][0]) / 2, (bb[0][1] + bb[1][1]) / 2], zoom: 9 });
+  for (let k = 0; k < 7; k++) {
+    let q = cs.map(c => map.project(c)), xs = q.map(a => a.x), ys = q.map(a => a.y);
+    const sc = Math.min(rw / (Math.max(...xs) - Math.min(...xs)), rh / (Math.max(...ys) - Math.min(...ys)));
+    map.jumpTo({ zoom: Math.min(13, map.getZoom() + Math.log2(sc)) });
+    q = cs.map(c => map.project(c)); xs = q.map(a => a.x); ys = q.map(a => a.y);
+    const dx = (rect.x0 + rect.x1) / 2 - (Math.min(...xs) + Math.max(...xs)) / 2, dy = (rect.y0 + rect.y1) / 2 - (Math.min(...ys) + Math.max(...ys)) / 2, cp = map.project(map.getCenter());
+    map.jumpTo({ center: map.unproject([cp.x - dx, cp.y - dy]) });
+  }
+  const best = { center: map.getCenter(), zoom: map.getZoom() };
+  map.jumpTo(save);
+  regFit = true;
+  if (dur) map.easeTo({ center: best.center, zoom: best.zoom, pitch: FIT_PITCH, bearing: 0, padding: pd, duration: dur });
+  else map.jumpTo({ center: best.center, zoom: best.zoom, pitch: FIT_PITCH, bearing: 0, padding: pd });
+}
 // 구 덩어리를 지도 보이는 영역(검색창 아래~시트 위) 가운데에 크게: 기울기를 바꿔 가며 화면에 투영한 상자를 재서 맞춘다
 function fitGu(dur) {
   if (!DONG || !DONG.bbox) return;
@@ -613,6 +666,133 @@ function fitGu(dur) {
   map.jumpTo(save);
   if (!best) return;
   map.easeTo({ center: best.center, zoom: best.zoom, pitch: best.pitch, bearing: 0, padding: pd, duration: dur });
+}
+
+// ---- 기둥 높이 배율(12-15): 확대할수록 화면에 보이는 기둥 높이가 일정하게(가장 높은 기둥이 보이는 지도 높이의 약 30%를 넘지 않게). 색·값은 그대로, 그리는 높이에만 곱한다
+let HS = 1, HMAX = H0;
+const HEXPR = ['coalesce', ['feature-state', 'h'], H0];
+const mppNow = () => 78271.5 * Math.cos(map.getCenter().lat * Math.PI / 180) / Math.pow(2, map.getZoom());
+function calcHS() {
+  if (!map || dongMode) return 1;
+  const pd = pads(), vis = Math.max(200, innerHeight - pd.top - pd.bottom);
+  const full = HMAX / mppNow() * Math.sin(map.getPitch() * Math.PI / 180);   // 배율 1일 때 가장 높은 기둥의 화면 높이(px)
+  const cap = 0.3 * vis;
+  return full > cap ? cap / full : 1;
+}
+function applyHS() {
+  const v = calcHS();
+  if (Math.abs(v - HS) < 0.005 * HS) return;
+  HS = v; map.setPaintProperty('ext', 'fill-extrusion-height', HS === 1 ? HEXPR : ['*', HS, HEXPR]);
+}
+
+// ---- 구(시·군) 이름표(12-15): 구 화면에서 기둥 윗면에 이름표, 겹치면 높은 구를 남김, 확대할수록 더 뜸. 누르면 구 열기(구 비교 고르는 중이면 비교)
+let GL2 = [];
+function guLabelText(f) { const n = String(f.properties.name || ''); if (n.startsWith('서울 ')) { const q = n.slice(3); return q.length < 2 ? q + '구' : q; }   // 서울은 '구'를 빼 딱지를 좁게(한 글자 '중'만 '중구')
+  return n.replace(/^경기도? /, '').replace(/^(\S{2,})군$/, '$1'); }
+function makeGuLabels() {
+  GL2.forEach(l => l.m.remove()); GL2 = [];
+  for (const f of GEO.features) {
+    let best = null, ba = -1;   // 가장 큰 조각의 상자 가운데
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    for (const poly of polys) {
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const c of poly[0]) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); }
+      const a = (x1 - x0) * (y1 - y0); if (a > ba) { ba = a; best = [(x0 + x1) / 2, (y0 + y1) / 2]; }
+    }
+    const el = document.createElement('div'); el.className = 'gl2'; const sp = document.createElement('span'); sp.textContent = guLabelText(f); el.appendChild(sp);
+    const m = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(best).addTo(map);
+    const r = sp.getBoundingClientRect();
+    const l = { id: f.properties.id, el, sp, m, ll: best, bw: Math.ceil(r.width) || 48, bh: Math.ceil(r.height) || 22 };
+    let dn = null;
+    el.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; });
+    el.addEventListener('click', e => { if (dn && Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 8) return; e.stopPropagation(); guLabelTap(e); });   // 끌었으면 누름이 아님
+    GL2.push(l);
+  }
+}
+function guLabelTap(e) {   // 누른 자리를 덮는 이름표 칸이 여럿이면 딱지 가운데가 가장 가까운 것
+  let best = null, bd = 1e9;
+  for (const l of GL2) {
+    if (l.el.style.display === 'none') continue;
+    const r = l.el.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) continue;
+    const d = Math.hypot(e.clientX - (r.left + r.right) / 2, e.clientY - (r.top + r.bottom) / 2);
+    if (d < bd) { bd = d; best = l; }
+  }
+  if (!best) return;
+  if (cmpPick) startCompare(best.id); else openGu(best.id);
+}
+function updateGuLabels() {
+  if (!map || !GL2.length) return;
+  const on = !cmp && (!dongMode || cmpPick);
+  if (!on) { for (const l of GL2) l.el.style.display = 'none'; return; }
+  const mpp = mppNow(), sp = Math.sin(map.getPitch() * Math.PI / 180), pd = pads(), W = innerWidth, H = innerHeight, cands = [];
+  for (const l of GL2) {
+    if ((region && !l.id.startsWith(region)) || (cmpPick && l.id === sel)) { l.el.style.display = 'none'; continue; }
+    const st = map.getFeatureState({ source: 'sgg', id: l.id }) || {}, hv = st.h == null ? H0 : st.h;
+    const off = dongMode ? 0 : Math.round(hv * HS / mpp * sp), p = map.project(l.ll);
+    l.m.setOffset([0, -off]);
+    l.x = p.x; l.y = p.y - off; l.hv = hv;
+    if (l.x < 0 || l.x > W || l.y < pd.top + 4 || l.y > H - pd.bottom - 4) { l.el.style.display = 'none'; continue; }
+    cands.push(l);
+  }
+  cands.sort((a, b) => b.hv - a.hv);   // 값 큰(높은) 구부터 남긴다
+  const kept = [];
+  if (cmpPick) for (const d of LBL) if (d.el.style.display !== 'none') { const q = d.el.getBoundingClientRect(); if (q.width) kept.push(q); }   // 열려 있는 구의 동 이름표와도 안 겹치게
+  for (const l of cands) {
+    const q = { left: l.x - l.bw / 2 - 1, right: l.x + l.bw / 2 + 1, top: l.y - l.bh / 2 - 1, bottom: l.y + l.bh / 2 + 1 };
+    if (kept.some(k => q.left < k.right && q.right > k.left && q.top < k.bottom && q.bottom > k.top)) l.el.style.display = 'none';
+    else { l.el.style.display = ''; kept.push(q); }
+  }
+}
+
+// ---- 주소로 바로 가기(12-15): 구·동·단지를 열면 주소 끝(#g=구&d=동&c=단지)이 바뀌고, 새로 열면 같은 곳이 열린다. 뒤로 가기는 한 단계씩.
+// 개인 정보(내 예산 등)는 주소에 넣지 않는다.
+let hDepth = 0, hSuppress = false;
+function curHash() {
+  if (!$('sheet').classList.contains('open') || !detail || detail.code !== sel) return '';
+  let h = '#g=' + detail.code;
+  if (view.lv === 'dong' || view.lv === 'cx') h += '&d=' + view.di;
+  if (view.lv === 'cx') h += '&c=' + view.ci;
+  return h;
+}
+function parseHash() {
+  const m = /^#g=(\d{5})(?:&d=(\d+))?(?:&c=(\d+))?$/.exec(location.hash || ''); if (!m) return null;
+  if (!GEO.features.some(f => f.properties.id === m[1])) return null;
+  return { g: m[1], d: m[2] != null ? +m[2] : null, c: m[2] != null && m[3] != null ? +m[3] : null };
+}
+function syncHash() {
+  if (hSuppress) return;
+  const h = curHash();
+  if (h === (location.hash || '')) return;
+  if (!h) { if (hDepth > 0 && !$('sheet').classList.contains('open')) history.go(-hDepth); return; }   // 닫기: 쌓인 칸을 한꺼번에 되감아 지도로
+  history.pushState({ d: ++hDepth }, '', location.pathname + location.search + h);
+}
+async function applyHash() {   // 뒤로·앞으로 가기 또는 처음 열 때: 주소에 맞춰 화면을 맞춘다
+  const p = parseHash(); hSuppress = true;
+  try {
+    const open = $('sheet').classList.contains('open');
+    if (!p) { if (open) closeSheet(); return; }
+    if (!open || sel !== p.g || !detail || detail.code !== p.g || cmp || cmpPick) await openGu(p.g);
+    if (sel !== p.g || !detail) return;
+    const D = p.d != null ? detail.dongs[p.d] : null, C = D && p.c != null ? D.cx[p.c] : null;
+    view = C ? { lv: 'cx', di: p.d, ci: p.c, bk: null } : D ? { lv: 'dong', di: p.d, ci: null } : { lv: 'gu', di: null, ci: null };
+    cxFilter = ''; guFilter = null; drawSheet(); $('shBody').scrollTop = 0;
+  } finally { hSuppress = false; }
+}
+async function applyHash2(p) {   // 주소로 처음 열기: 구 -> 동 -> 단지 순으로 한 칸씩 쌓아 뒤로 가기가 한 단계씩 되게
+  await openGu(p.g);
+  if (sel !== p.g || !detail || p.d == null || !detail.dongs[p.d]) return;
+  view = { lv: 'dong', di: p.d, ci: null }; cxFilter = ''; drawSheet();
+  if (p.c != null && detail.dongs[p.d].cx[p.c]) { view = { lv: 'cx', di: p.d, ci: p.c, bk: null }; drawSheet(); }
+}
+window.addEventListener('popstate', e => { hDepth = (e.state && e.state.d) || 0; applyHash(); });
+async function copyText(tx) {
+  try { await navigator.clipboard.writeText(tx); return true; } catch (e) {}
+  try { const a = document.createElement('textarea'); a.value = tx; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; }
+}
+async function shareLink(ev) {
+  const b = ev.currentTarget, url = location.origin + location.pathname + location.search + curHash(), old = b.textContent;
+  if (navigator.share) { try { await navigator.share({ title: document.title, text: (detail && view.lv === 'cx' && detail.dongs[view.di] ? detail.name + ' ' + detail.dongs[view.di].cx[view.ci].n : ''), url }); } catch (e) { /* 취소 */ } return; }
+  const ok = await copyText(url); b.textContent = ok ? '복사됨 ✓' : '복사 못 함'; setTimeout(() => { b.textContent = old; }, 1800);
 }
 window.addEventListener('resize', () => setTimeout(fitPad, 200));
 function setupSliders() { const s = $('slider'); s.min = mode === 'ch' ? baseIdx : 0; s.max = N - 1; s.value = t; }
@@ -775,7 +955,8 @@ function setSheetState(st, refit) {
 async function openGu(id, ease) {
   resetCmp();
   const wasOpen = $('sheet').classList.contains('open');
-  if (!wasOpen) prevCam = { center: map.getCenter().toArray(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+  if (!wasOpen) prevCam = { center: map.getCenter().toArray(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), auto: regFit && !userMoved };
+  regFit = false;
   sel = id; view = { lv: 'gu', di: null, ci: null }; cxFilter = ''; guFilter = null;
   map.setFilter('gfill', ['!=', ['get', 'id'], id]);
   showInfo();
@@ -900,11 +1081,14 @@ function closeSheet() {
   $('sheet').classList.remove('open'); document.body.classList.remove('sheet'); $('panel').style.display = ''; mountCtl(false);
   map.setFilter('gfill', ['==', ['get', 'id'], '']);
   DONG = null; guFilter = null; setDongView(false); legend(); render();
-  map.easeTo(Object.assign({ padding: pads(), duration: 600 }, prevCam || {}));
+  const pc = prevCam || {}; regFit = !!pc.auto; userMoved = !pc.auto;
+  map.easeTo({ center: pc.center, zoom: pc.zoom, pitch: pc.pitch, bearing: pc.bearing, padding: pads(), duration: 600 });
+  syncHash();
 }
 function back() {
   if (cmpPick) return cancelPick();
   if (cmp) return endCompare();
+  if (hDepth > 0 && view.lv !== 'gu') { history.back(); return; }   // 폰의 뒤로 가기와 같은 한 단계
   if (view.lv === 'cx') view = { lv: 'dong', di: view.di, ci: null, bk: null };
   else if (view.lv === 'dong') view = { lv: 'gu', di: null, ci: null };
   else return closeSheet();
@@ -1030,7 +1214,8 @@ function naverUrl(name, dong) {
   const q = (dup || nn.length <= 3 ? dong + ' ' : '') + name + ' 매물';
   return 'https://m.search.naver.com/search.naver?query=' + encodeURIComponent(q);
 }
-function drawSheet() {
+function drawSheet() { drawSheet0(); syncHash(); }
+function drawSheet0() {
   if (!detail) return;
   drawActions();
   if (view.lv === 'cmp' && cmp && detailB) return drawCmp();
@@ -1096,8 +1281,8 @@ function drawSheet() {
     body.querySelectorAll('svg[data-chart]').forEach(wireChart);
   } else {
     $('shTitle').innerHTML = esc(C.n);
-    $('shLink').innerHTML = `<button id="lnOpen" type="button">대출 계산</button><button id="jsOpen" type="button">전세 들어가도 되나</button><a id="nvLink" target="_blank" rel="noopener" href="${esc(naverUrl(C.n, D.u))}">네이버부동산에서 매물 보기 ↗</a><small>실거래 자료에는 현재 매물이 없어 네이버부동산으로 연결합니다</small>`;
-    $('shLink').style.display = 'flex';
+    $('shLink').innerHTML = `<button id="lnOpen" type="button">대출 계산</button><button id="jsOpen" type="button">전세 들어가도 되나</button><button id="lkCopy" type="button">링크 복사</button><a id="nvLink" target="_blank" rel="noopener" href="${esc(naverUrl(C.n, D.u))}">네이버부동산에서 매물 보기 ↗</a><small>실거래 자료에는 현재 매물이 없어 네이버부동산으로 연결합니다</small>`;
+    $('shLink').style.display = 'flex'; $('lkCopy').onclick = shareLink;
     if (!SIDX_ROWS.length) loadIdx().then(rows => { SIDX_ROWS = rows; const a = $('nvLink'); if (a && view.lv === 'cx') a.href = naverUrl(C.n, D.u); }).catch(() => {});
     $('shSub').innerHTML = `${esc(gu.name)} ${esc(D.u)} ${esc(C.j)}번지${C.by ? ' · ' + C.by + '년 준공' : ''} · 전체 ${C.tot}건(취소 ${C.ca}건 별도)`;
     const bks = Object.keys(C.qs || {}).map(k => ({ k, area: C.bands[k], n: C.qs[k].reduce((a, x) => a + x[2], 0) })).sort((a, b) => a.area - b.area);
@@ -1153,7 +1338,7 @@ async function boot() {
     attributionControl: false, antialias: false, fadeDuration: 0, preserveDrawingBuffer: true
   });
   map.on('error', e => { $('err').textContent = '지도 오류: ' + (e.error && e.error.message || e.message); });
-  map.on('load', () => {
+  map.on('load', async () => {
     map.addSource('sgg', { type: 'geojson', data: GEO, promoteId: 'id' });
     map.addLayer({ id: 'ground', type: 'line', source: 'sgg', paint: { 'line-color': '#2b3340', 'line-width': 0.6 } });
     map.addLayer({ id: 'gfill', type: 'fill', source: 'sgg', filter: ['==', ['get', 'id'], ''], paint: { 'fill-color': '#000000', 'fill-opacity': 0.02 } });
@@ -1171,11 +1356,17 @@ async function boot() {
       'fill-extrusion-base': ['coalesce', ['feature-state', 'h'], 25], 'fill-extrusion-height': ['+', ['coalesce', ['feature-state', 'h'], 25], 60],
       'fill-extrusion-color': '#fff3c4', 'fill-extrusion-opacity': 1 } });
     map.setLight({ anchor: 'viewport', color: '#ffffff', intensity: 0.4, position: [1.4, 210, 45] });
-    render(); fitPad();
+    makeGuLabels();
+    const p0 = parseHash();
+    try { history.replaceState({ d: 0 }, '', location.pathname + location.search); } catch (e) {}   // 처음 칸은 주소 끝 없이(뒤로 가기가 지도에서 멈추게)
+    setRegion('11', 0);   // 처음에는 서울에 맞춰 크게(경기는 '지역 바꾸기'에서)
+    render();
+    if (p0) { try { history.pushState({ d: ++hDepth }, '', location.pathname + location.search + '#g=' + p0.g); await applyHash2(p0); } catch (e) { $('err').textContent = '주소로 열기 오류: ' + e.message; } }
     window.__ready = true; introStart();
   });
   map.on('zoom', updateLabels); map.on('pitch', updateLabels);
-  map.on('dragstart', e => { if (e.originalEvent) userMoved = true; }); map.on('zoomstart', e => { if (e.originalEvent) userMoved = true; }); map.on('pitchstart', e => { if (e.originalEvent) userMoved = true; });
+  map.on('move', () => { if (!dongMode) applyHS(); updateGuLabels(); });
+  map.on('dragstart', e => { if (e.originalEvent) { userMoved = true; regFit = false; } }); map.on('zoomstart', e => { if (e.originalEvent) { userMoved = true; regFit = false; } }); map.on('pitchstart', e => { if (e.originalEvent) { userMoved = true; regFit = false; } });
   map.on('click', e => {
     if (dongMode) {
       const ds = map.queryRenderedFeatures(e.point, { layers: ['dext'] });
@@ -1226,16 +1417,11 @@ function setBand(b) {
   band = b; document.querySelectorAll('#bandChips button').forEach(e => e.classList.toggle('on', +e.dataset.b === b));
   go();
 }
-function setRegion(r) {
+function setRegion(r, dur) {
   region = r; document.querySelectorAll('#regChips button').forEach(e => e.classList.toggle('on', e.dataset.r === r)); updGrip();
   const f = r ? ['==', ['slice', ['get', 'id'], 0, 2], r] : ['has', 'id'];
   for (const l of ['ground', 'ext', 'lowline']) map.setFilter(l, f);
-  const feats = GEO.features.filter(g => !r || g.properties.id.startsWith(r));
-  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-  const walk = a => { if (typeof a[0] === 'number') { x0 = Math.min(x0, a[0]); x1 = Math.max(x1, a[0]); y0 = Math.min(y0, a[1]); y1 = Math.max(y1, a[1]); } else a.forEach(walk); };
-  feats.forEach(g => walk(g.geometry.coordinates));
-  const pad = pads();
-  map.easeTo({ center: [(x0 + x1) / 2, (y0 + y1) / 2], zoom: r === '11' ? 8.9 : r === '41' ? 7.9 : 7.6, pitch: 55, padding: pad, duration: 600 });
+  userMoved = false; fitRegion(r, dur === 0 ? 0 : 600);
 }
 document.querySelectorAll('#bandChips button').forEach(e => e.addEventListener('click', () => { if (mode === 'lv') setBand(+e.dataset.b); }));
 document.querySelectorAll('#regChips button').forEach(e => e.addEventListener('click', () => setRegion(e.dataset.r)));
