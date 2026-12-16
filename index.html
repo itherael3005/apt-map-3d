@@ -1082,7 +1082,8 @@ function closeSheet() {
   map.setFilter('gfill', ['==', ['get', 'id'], '']);
   DONG = null; guFilter = null; setDongView(false); legend(); render();
   const pc = prevCam || {}; regFit = !!pc.auto; userMoved = !pc.auto;
-  map.easeTo({ center: pc.center, zoom: pc.zoom, pitch: pc.pitch, bearing: pc.bearing, padding: pads(), duration: 600 });
+  if (pc.refit) fitRegion(region, 600);   // 첫 방문 안내가 떠 있을 때 연 구: 그때 기억한 위치는 안내만큼 작게 맞춘 것이라 다시 맞춘다
+  else map.easeTo({ center: pc.center, zoom: pc.zoom, pitch: pc.pitch, bearing: pc.bearing, padding: pads(), duration: 600 });
   syncHash();
 }
 function back() {
@@ -1460,8 +1461,15 @@ function introStart() {
   if (seen) return;
   try { localStorage.setItem('apt3d-intro', '1'); } catch (e) {}
   const el = $('intro'); $('introTx').innerHTML = $('aboutHead').innerHTML; el.style.display = 'block'; fitPad();
-  const hide = () => { if (el.style.display === 'none') return; el.style.display = 'none'; fitPad(); };
-  $('introX').onclick = hide; setTimeout(hide, 9000); $('map').addEventListener('pointerdown', hide, { once: true });
+  const hide = () => { if (el.style.display === 'none') return; el.style.display = 'none'; if (prevCam && prevCam.auto && $('sheet').classList.contains('open')) prevCam.refit = true; fitPad(); };
+  // 안내를 닫으면 지도가 다시 맞춰져 이름표가 움직인다. 손가락이 닿아 있는 동안(9초가 지나도)은 닫지 않고, 뗀 뒤 누름(click)이 먼저 처리되게 조금 있다가 닫는다
+  let held = false;
+  $('introX').onclick = hide; setTimeout(() => { if (!held) hide(); }, 9000);
+  $('map').addEventListener('pointerdown', () => {
+    held = true;
+    const up = () => { removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); setTimeout(hide, 300); };
+    addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
+  }, { once: true });
 }
 $('shBack').addEventListener('click', back);
 $('shClose').addEventListener('click', closeSheet);
